@@ -53,7 +53,5 @@ def load_config(path: Path | None = None) -> DarwinConfig:
             evolution=EvolutionConfig(**data["evolution"]),
             fitness=FitnessConfig(**data["fitness"]),
         )
-    except KeyError as e:
-        raise ValueError(f"Missing config section: {e}") from e
-    except TypeError as e:
+    except (KeyError, TypeError) as e:
         raise ValueError(f"Invalid config format: {e}") from e
