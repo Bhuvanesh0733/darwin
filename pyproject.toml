@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "darwin"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "omega-client>=1.4.2",
+    "ruff>=0.17.0",
+    "complexipy>=9.0.0",
+    "bandit>=1.9.0",
+    "hypothesis>=6.170.0",
+    "pytest>=9.0.0",
+    "pytest-cov>=7.0.0",
+    "imageio>=2.37.0",
+    "pillow>=12.0.0",
+    "matplotlib>=3.10.0"
+]
+
+[project.scripts]
+darwin = "darwin.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.coverage.run]
+source = ["src/darwin"]
+branch = true

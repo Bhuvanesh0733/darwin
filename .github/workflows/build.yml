@@ -22,6 +22,25 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Ruff
+        run: ruff check src tests
+
+      - name: Test
+        run: python -m pytest --cov=darwin --cov-branch --cov-report=xml
+
       - name: Cache SonarQube packages
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:

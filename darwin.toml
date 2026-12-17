@@ -1,0 +1,20 @@
+[target]
+paths=['targets/tangled_json.py']
+test_command='python -m pytest'
+bench_command='python -m arena_fixtures.bench.bench_runner'
+oracle='json'
+banned_imports=['json','simplejson','orjson','ujson','ctypes','subprocess','socket','pickle']
+
+[evolution]
+population=12
+survivors=6
+concurrency=3
+tournament_k=3
+crossover_count=2
+plateau_generations=8
+time_budget_hours=8.0
+
+[fitness]
+speed_weight=0.5
+complexity_weight=0.3
+sonar_weight=0.2
