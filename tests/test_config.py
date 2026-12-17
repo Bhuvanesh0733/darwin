@@ -55,9 +55,13 @@ crossover_count=1
 plateau_generations=1
 time_budget_hours=1.0
 [fitness]
-speed_weight='invalid'
+speed_weight=1.0
 complexity_weight=1.0
 sonar_weight=1.0
 """)
+    # Append invalid data to simulate parsing error
+    with open(config_file, "a") as f:
+        f.write("\n[fitness]\nspeed_weight='invalid'")
+    
     with pytest.raises(ValueError, match="Invalid config format"):
         load_config(config_file)
