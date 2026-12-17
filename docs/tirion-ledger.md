@@ -7,3 +7,4 @@ Record of Phase 1 Tirion sessions:
 - **2026-12-17**: sess_8cef50684310fcd1 -> .github/workflows/build.yml, src/darwin/*, tests/*
 - **2026-12-17**: Phase 1 Polish Run (Imports, Exception Chaining, Documentation, Coverage)
 - **2026-12-17**: Fix test_load_config_invalid_format in tests/test_config.py
+- **2026-12-17**: Fix CI failure in .github/workflows/build.yml by changing runner to ubuntu-latest
