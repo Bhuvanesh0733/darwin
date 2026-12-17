@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     
     if args.command == "config":
         try:
-            config = load_config(args.path)
+            config = load_config(args.path, allowed_root=Path.cwd())
             print(json.dumps(config.__dict__, default=lambda o: o.__dict__, indent=2))
         except (FileNotFoundError, ValueError, KeyError) as e:
             print(f"Error: {e}", file=sys.stderr)

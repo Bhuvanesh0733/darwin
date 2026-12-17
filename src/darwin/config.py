@@ -37,14 +37,22 @@ class DarwinConfig:
     evolution: EvolutionConfig
     fitness: FitnessConfig
 
-def load_config(path: Path | None = None) -> DarwinConfig:
+def load_config(path: Path | None = None, allowed_root: Path | None = None) -> DarwinConfig:
     """Load configuration from a TOML file."""
+    root = (allowed_root or Path.cwd()).resolve()
     if path is None:
-        path = Path("darwin.toml")
-    if not path.exists():
-        raise FileNotFoundError(f"Config file not found: {path}")
+        candidate = root / "darwin.toml"
+    else:
+        candidate = (path if path.is_absolute() else root / path)
     
-    with path.open("rb") as f:
+    target = candidate.resolve()
+    if not target.is_relative_to(root) or target.suffix != ".toml":
+        raise ValueError(f"Unsafe config path: {path}")
+
+    if not target.is_file():
+        raise FileNotFoundError(f"Config file not found: {target}")
+    
+    with target.open("rb") as f:
         data = tomllib.load(f)
         
     try:
