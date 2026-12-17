@@ -1,0 +1,8 @@
+# Tirion Ledger - Phase 1
+
+Record of Phase 1 Tirion sessions:
+
+- **2026-12-17**: sess_49e2fa1066484b68 -> LICENSE
+- **2026-12-17**: sess_ad491d9cfb8dfb3b -> AGENTS.md, darwin.toml, .env.example, .gitignore, .pre-commit-config.yaml, sonar-project.properties, pyproject.toml, package.json
+- **2026-12-17**: sess_8cef50684310fcd1 -> .github/workflows/build.yml, src/darwin/*, tests/*
+- **2026-12-17**: Phase 1 Polish Run (Imports, Exception Chaining, Documentation, Coverage)

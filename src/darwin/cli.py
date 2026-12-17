@@ -5,7 +5,9 @@ from pathlib import Path
 
 from darwin.config import load_config
 
+
 def main(argv: list[str] | None = None) -> int:
+    """Darwin CLI entry point."""
     parser = argparse.ArgumentParser(description="Darwin CLI")
     parser.add_argument("--version", action="version", version="0.1.0")
     subparsers = parser.add_subparsers(dest="command")
