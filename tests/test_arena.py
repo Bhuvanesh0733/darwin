@@ -1,3 +1,4 @@
+import asyncio
 import http.client
 import sys
 from pathlib import Path
@@ -36,14 +37,13 @@ def test_resolve_safe_path_and_env(tmp_path):
     env = build_restricted_env(pythonpath_entries=[tmp_path])
     assert env["PYTHONPATH"] == str(tmp_path)
 
-@pytest.mark.asyncio
-async def test_run_sandboxed_command_timeout():
-    result = await run_sandboxed_command(
+def test_run_sandboxed_command_timeout():
+    result = asyncio.run(run_sandboxed_command(
         [sys.executable, "-c", "import time; time.sleep(5)"], 
         cwd=Path("."), 
         allowed_root=Path("."), 
         timeout_s=0.1
-    )
+    ))
     assert result.timed_out is True
     assert result.returncode != 0
 
