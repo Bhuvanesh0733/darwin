@@ -12,3 +12,5 @@ Record of Phase 1 Tirion sessions:
 - **2026-12-17**: Phase 2A implementation: Real Oracle, Differential Fuzzing, Deterministic Benchmark, Holdout Generator.
 - **2026-12-17**: Fixes for arena fixtures: differential testing, oracle recursion, benchmark runner, holdout suite, and smoke tests.
 - **2026-12-17**: Polish holdout generator, benchmark runner and smoke tests for Phase 2A.
+- **2026-12-18**: sess_334a4fb181b1a40c -> targets/tangled_json.py (on ancestor branch)
+- **2026-12-18**: sess_442e186b841b647a -> runs/baseline.json

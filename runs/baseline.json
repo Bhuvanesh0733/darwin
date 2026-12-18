@@ -1,0 +1,17 @@
+{
+  "target": "targets/tangled_json.py",
+  "corpus_bytes": 20000115,
+  "corpus_records": 231371,
+  "median_ms": 15067.27,
+  "min_ms": 7203.82,
+  "max_ms": 20080.30,
+  "throughput_mb_s": 1.2659,
+  "total_complexity": 96,
+  "max_function_complexity": 43,
+  "ruff_issues": 1,
+  "bandit_issues": 0,
+  "loc": 208,
+  "public_tests_passed": true,
+  "holdout_passed": 57,
+  "holdout_failed": 0
+}
