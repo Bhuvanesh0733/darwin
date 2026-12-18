@@ -13,3 +13,5 @@ runs/*/worktrees/
 dist/
 build/
 *.egg-info/
+.holdout/
+*.corpus.json

@@ -8,3 +8,7 @@ Record of Phase 1 Tirion sessions:
 - **2026-12-17**: Phase 1 Polish Run (Imports, Exception Chaining, Documentation, Coverage)
 - **2026-12-17**: Fix test_load_config_invalid_format in tests/test_config.py
 - **2026-12-17**: Fix CI failure in .github/workflows/build.yml by changing runner to ubuntu-latest
+
+- **2026-12-17**: Phase 2A implementation: Real Oracle, Differential Fuzzing, Deterministic Benchmark, Holdout Generator.
+- **2026-12-17**: Fixes for arena fixtures: differential testing, oracle recursion, benchmark runner, holdout suite, and smoke tests.
+- **2026-12-17**: Polish holdout generator, benchmark runner and smoke tests for Phase 2A.
