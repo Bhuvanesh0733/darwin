@@ -14,3 +14,7 @@ Record of Phase 1 Tirion sessions:
 - **2026-12-17**: Polish holdout generator, benchmark runner and smoke tests for Phase 2A.
 - **2026-12-18**: sess_334a4fb181b1a40c -> targets/tangled_json.py (on ancestor branch)
 - **2026-12-18**: sess_442e186b841b647a -> runs/baseline.json
+- **2026-12-18**: Fix predator detectors (tamper, hardcode, ast_ban, gaming) and add comprehensive tests.
+- **2026-12-18**: 03g-arena-tests-final: Overwrite tests/test_arena.py and tests/test_fitness.py with full coverage.
+- 03i-tests-polish: Fix `tests/test_evaluator.py` & Complete `tests/test_arena.py`.
+- **2026-12-18**: 03j-fix-one-test: Fix `test_sonarcloud_client` test setup and unauth behavior.
