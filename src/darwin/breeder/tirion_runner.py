@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import shutil
+import sys
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,7 +41,7 @@ class TirionConfig:
     provider_profile: str = "google"
     base_model: str = "gemini-3.1-flash-lite"
     timeout_s: int = 180
-    max_model_requests: int = 12
+    max_model_requests: int = 20
     max_retries: int = 3
     backoff_base_s: float = 15.0
     backoff_max_s: float = 65.0
@@ -60,6 +61,14 @@ def build_tirion_env(extra_env: dict[str, str] | None = None) -> dict[str, str]:
     env = {k: os.environ[k] for k in TIRION_EXTRA_ENV_KEYS if k in os.environ}
     if extra_env:
         env.update(extra_env)
+    
+    current_path = env.get("PATH", os.environ.get("PATH", ""))
+    new_paths = [str(Path(sys.executable).parent), str(Path(sys.executable).parent / "Scripts")]
+    env["PATH"] = os.pathsep.join(new_paths + [current_path])
+    
+    if "DARWIN_TARGET_MODULE" in os.environ:
+        env.setdefault("DARWIN_TARGET_MODULE", os.environ["DARWIN_TARGET_MODULE"])
+        
     return build_restricted_env(extra_env=env)
 
 def is_retryable_failure(returncode: int, stderr: str, error_text: str | None = None) -> bool:
@@ -83,6 +92,7 @@ def parse_result_json(result_file: Path, allowed_root: Path) -> dict[str, object
     res = {
         "session_id": data.get("session_id"),
         "status": outcome.get("status") or data.get("status"),
+        "reason": outcome.get("reason"),
         "input_tokens": int(turn.get("input_tokens", data.get("input_tokens", 0)) or 0),
         "output_tokens": int(turn.get("output_tokens", data.get("output_tokens", 0)) or 0),
         "cost_usd": float(turn.get("estimated_usd_micros", data.get("estimated_usd_micros", 0)) or 0) / 1_000_000,
@@ -150,7 +160,7 @@ async def run_tirion_mutation_async(
             output_tokens=0,
             cost_usd=0.0,
             changed_files=[],
-            error=f"Tirion failed: {error_text or res.stderr}"
+            error=str(parsed.get("error") or parsed.get("reason") or res.stderr or f"exit {res.returncode}")
         )
 
 def run_tirion_mutation(spec: BreedSpec, prompt_text: str, artifacts_root: Path, tirion_cfg: TirionConfig) -> BreedResult:

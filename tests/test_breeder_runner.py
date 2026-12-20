@@ -166,20 +166,6 @@ def test_run_tirion_mutation_async(tmp_path):
             assert mock_run.call_count == 2
     asyncio.run(run_exhausted_test(tmp_path))
 
-    # Exhausted retries test
-    async def run_exhausted_test(path):
-        from darwin.breeder.models import BreedSpec
-        spec = BreedSpec("v1", 1, 0, "strat", ("p1",), "p_branch", "b_name", path)
-        cfg = TirionConfig(max_retries=1)
-        
-        with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run:
-            mock_run.return_value = CommandResult(429, "", "429", False, 100)
-            
-            res = await run_tirion_mutation_async(spec, "prompt", path, cfg, sleep_fn=AsyncMock())
-            assert not res.success
-            assert mock_run.call_count == 2
-    asyncio.run(run_exhausted_test(tmp_path))
-
 def test_check_vortex_status():
     with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run, \
          patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find:
