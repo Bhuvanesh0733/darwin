@@ -7,8 +7,22 @@ from darwin.arena.sandbox import (
     build_restricted_env,
     resolve_safe_path,
     run_sandboxed_command,
+    runtime_pythonpath,
     validate_module_name,
 )
+
+
+def test_runtime_pythonpath(tmp_path):
+    worktree_root = tmp_path / "worktree"
+    repo_root = tmp_path / "repo"
+    worktree_root.mkdir()
+    repo_root.mkdir()
+
+    paths = runtime_pythonpath(worktree_root, repo_root)
+
+    assert paths[0] == worktree_root
+    assert paths[1] == repo_root
+    assert len(paths) >= 2
 
 
 def test_resolve_safe_path(tmp_path):

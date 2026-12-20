@@ -1,6 +1,7 @@
 import asyncio
 import os
 import re
+import site
 import sys
 import time
 from pathlib import Path
@@ -8,6 +9,13 @@ from pathlib import Path
 from darwin.arena.models import CommandResult
 
 SAFE_ENV_KEYS = ("SYSTEMROOT", "COMSPEC", "WINDIR", "TEMP", "TMP", "PATH")
+
+def runtime_pythonpath(worktree_root: Path, repo_root: Path) -> list[Path]:
+    paths = [worktree_root, repo_root]
+    user_site = site.getusersitepackages()
+    if user_site and os.path.exists(user_site):
+        paths.append(Path(user_site))
+    return paths
 
 def resolve_safe_path(path: Path, allowed_root: Path) -> Path:
     abs_path = path.resolve()
@@ -24,7 +32,7 @@ def validate_module_name(target_module: str) -> str:
 def build_restricted_env(extra_env: dict[str, str] | None = None, pythonpath_entries: list[Path] | None = None) -> dict[str, str]:
     env = {k: os.environ[k] for k in SAFE_ENV_KEYS if k in os.environ}
     if pythonpath_entries:
-        env["PYTHONPATH"] = os.pathsep.join(str(p) for p in pythonpath_entries)
+        env["PYTHONPATH"] = os.pathsep.join(str(p.resolve()) for p in pythonpath_entries)
     if extra_env:
         env.update(extra_env)
     return env

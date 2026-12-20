@@ -4,7 +4,12 @@ import sys
 from pathlib import Path
 
 from darwin.arena.models import TestRunResult
-from darwin.arena.sandbox import build_restricted_env, run_sandboxed_command, validate_module_name
+from darwin.arena.sandbox import (
+    build_restricted_env,
+    run_sandboxed_command,
+    runtime_pythonpath,
+    validate_module_name,
+)
 
 
 def module_name_from_path(relative_target: str) -> str:
@@ -34,7 +39,7 @@ async def _run_holdout_gate(repo_root: Path, target_module: str, env: dict[str, 
 
 async def _run_test_gates_async(worktree_root, repo_root, target_module, fuzz_seed, require_holdout, timeout_s) -> TestRunResult:
     validate_module_name(target_module)
-    env = build_restricted_env(pythonpath_entries=[worktree_root, repo_root])
+    env = build_restricted_env(pythonpath_entries=runtime_pythonpath(worktree_root, repo_root))
     env.update({"DARWIN_TARGET_MODULE": target_module, "DARWIN_FUZZ_SEED": str(fuzz_seed)})
     
     # Gate A

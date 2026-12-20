@@ -8,6 +8,7 @@ from darwin.arena.sandbox import (
     build_restricted_env,
     resolve_safe_path,
     run_sandboxed_command,
+    runtime_pythonpath,
     validate_module_name,
 )
 
@@ -28,7 +29,7 @@ async def _run_bench_async(worktree_root, repo_root, corpus_path, target_module,
     
     safe_corpus = resolve_safe_path(corpus_path, repo_root)
     validate_module_name(target_module)
-    env = build_restricted_env(pythonpath_entries=[worktree_root, repo_root])
+    env = build_restricted_env(pythonpath_entries=runtime_pythonpath(worktree_root, repo_root))
     
     cmd = [
         sys.executable, "-m", "arena_fixtures.bench.bench_runner", 
