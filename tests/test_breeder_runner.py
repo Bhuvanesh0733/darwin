@@ -135,7 +135,9 @@ def test_run_tirion_mutation_async(tmp_path):
         cfg = TirionConfig(max_retries=2)
         
         with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run, \
+             patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find, \
              patch("darwin.breeder.tirion_runner._safe_parse_result") as mock_parse:
+            mock_find.return_value = Path("/usr/bin/tirion")
             # 429 followed by success
             mock_run.side_effect = [
                 CommandResult(429, "", "429", False, 100),
@@ -154,6 +156,22 @@ def test_run_tirion_mutation_async(tmp_path):
         spec = BreedSpec("v1", 1, 0, "strat", ("p1",), "p_branch", "b_name", path)
         cfg = TirionConfig(max_retries=1)
         
+        with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run, \
+             patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find:
+            mock_find.return_value = Path("/usr/bin/tirion")
+            mock_run.return_value = CommandResult(429, "", "429", False, 100)
+            
+            res = await run_tirion_mutation_async(spec, "prompt", path, cfg, sleep_fn=AsyncMock())
+            assert not res.success
+            assert mock_run.call_count == 2
+    asyncio.run(run_exhausted_test(tmp_path))
+
+    # Exhausted retries test
+    async def run_exhausted_test(path):
+        from darwin.breeder.models import BreedSpec
+        spec = BreedSpec("v1", 1, 0, "strat", ("p1",), "p_branch", "b_name", path)
+        cfg = TirionConfig(max_retries=1)
+        
         with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run:
             mock_run.return_value = CommandResult(429, "", "429", False, 100)
             
@@ -163,6 +181,12 @@ def test_run_tirion_mutation_async(tmp_path):
     asyncio.run(run_exhausted_test(tmp_path))
 
 def test_check_vortex_status():
-    with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run:
+    with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run, \
+         patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find:
+        mock_find.return_value = Path("/usr/bin/tirion")
         mock_run.return_value = CommandResult(0, '{"ok":true}', "", False, 0)
         assert check_vortex_status(Path(".")) == {"ok": True}
+
+    with patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find:
+        mock_find.side_effect = FileNotFoundError
+        assert check_vortex_status(Path(".")) is None
