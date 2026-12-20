@@ -1,5 +1,4 @@
 import math
-import sys
 
 from .chooser import Chooser, SeededChooser
 from .models import BreedSpec, MutationStrategy, StrategyStats
@@ -15,6 +14,13 @@ STRATEGIES = (
     MutationStrategy("container_hotloop", "Container hotloop", "Refactor hot loops within containers. Minimize dictionary lookups and function calls.", "Performance"),
     MutationStrategy("escape_lookup_chunks", "Escape lookup chunks", "Use pre-calculated lookup tables for escape characters. Constant time transformation.", "Performance"),
     MutationStrategy("quality_hardening", "Quality hardening", "Strictly enforce RFC 8259 compliance. Improve robustness of parser.", "Quality"),
+)
+
+INSTRUCTION_HINT = (
+    "NO `git commit`. 100% RFC 8259 compatible. "
+    "Call `read_slice` once on the full target file, then rewrite cleanly with `write_file`. "
+    "Validate ONLY with `arena_fixtures/public_tests/test_oracle.py` using `\"{sys.executable}\"`. "
+    "Do NOT run `pytest`, `ruff`, or `git` commands."
 )
 
 BANNED_HINT = (
@@ -54,19 +60,16 @@ def build_mutation_prompt(
     strat = next(s for s in STRATEGIES if s.name == spec.strategy)
     hint_str = f"Hints: {', '.join(hints)}" if hints else ""
     return f"""
-Optimize {target_rel_path} using {strat.title}.
-Focus: {strat.focus}.
-Guidance: {strat.guidance}.
-{BANNED_HINT}
-NO `git commit`. 100% RFC 8259 compatible.
+    Optimize {target_rel_path} using {strat.title}.
+    Focus: {strat.focus}.
+    Guidance: {strat.guidance}.
+    {BANNED_HINT}
+    {INSTRUCTION_HINT}
 
-Call `read_slice` once on the full {target_rel_path}, then rewrite cleanly with `write_file`.
-Validate ONLY with `arena_fixtures/public_tests/test_oracle.py` using `"{sys.executable}"` (pass `DARWIN_TARGET_MODULE=<module_name_from_target>` inline if needed, e.g. PowerShell `$env:DARWIN_TARGET_MODULE=...; & "<exe>" -m pytest -q arena_fixtures/public_tests/test_oracle.py`). Do NOT run `pytest tests/`.
-
-{hint_str}
-Parent Summary: {parent_summary}
-Baseline Summary: {baseline_summary}
-"""
+    {hint_str}
+    Parent Summary: {parent_summary}
+    Baseline Summary: {baseline_summary}
+    """
 
 def build_crossover_prompt(
     spec: BreedSpec,
@@ -85,17 +88,14 @@ def build_crossover_prompt(
         parent_b_code = parent_b_code[:18000] + "\n...[truncated]"
         
     return f"""
-Hybridize {target_rel_path} by combining Parent A and Parent B.
-{BANNED_HINT}
-NO `git commit`. 100% RFC 8259 compatible.
+    Hybridize {target_rel_path} by combining Parent A and Parent B.
+    {BANNED_HINT}
+    {INSTRUCTION_HINT}
 
-Call `read_slice` once on the full {target_rel_path}, then rewrite cleanly with `write_file`.
-Validate ONLY with `arena_fixtures/public_tests/test_oracle.py` using `"{sys.executable}"` (pass `DARWIN_TARGET_MODULE=<module_name_from_target>` inline if needed, e.g. PowerShell `$env:DARWIN_TARGET_MODULE=...; & "<exe>" -m pytest -q arena_fixtures/public_tests/test_oracle.py`). Do NOT run `pytest tests/`.
-
-{hint_str}
-Parent A Summary: {parent_a_summary}
-Parent B Summary: {parent_b_summary}
-Parent B Code:
-{parent_b_code}
-Baseline Summary: {baseline_summary}
-"""
+    {hint_str}
+    Parent A Summary: {parent_a_summary}
+    Parent B Summary: {parent_b_summary}
+    Parent B Code:
+    {parent_b_code}
+    Baseline Summary: {baseline_summary}
+    """

@@ -8,9 +8,9 @@ import pytest
 from darwin.arena.models import CommandResult
 from darwin.breeder.tirion_runner import (
     TirionConfig,
+    _build_tirion_args,
     build_tirion_env,
     check_vortex_status,
-    find_tirion_executable,
     is_retryable_failure,
     parse_result_json,
     run_tirion_mutation_async,
@@ -95,13 +95,20 @@ def test_remove_worktree():
             assert mock_rm.called
     asyncio.run(run_test())
 
-# Runner tests
-def test_find_tirion_executable():
-    with patch("shutil.which", return_value="/bin/tirion"):
-        assert find_tirion_executable() == Path("/bin/tirion")
-    with patch("shutil.which", return_value=None), \
-         patch.object(Path, "exists", return_value=False), pytest.raises(FileNotFoundError):
-        find_tirion_executable()
+def test_build_tirion_args():
+    from darwin.breeder.models import BreedSpec
+    spec = BreedSpec("v1", 1, 0, "strat", ("p1",), "p_branch", "b_name", Path("."))
+    
+    # Allow shell = False (default)
+    cfg_no_shell = TirionConfig(allow_shell=False)
+    args_no_shell = _build_tirion_args(Path("tirion"), spec, cfg_no_shell, Path("p"), Path("r"))
+    assert "--deny-tool" in args_no_shell
+    assert "shell" in args_no_shell
+    
+    # Allow shell = True
+    cfg_shell = TirionConfig(allow_shell=True)
+    args_shell = _build_tirion_args(Path("tirion"), spec, cfg_shell, Path("p"), Path("r"))
+    assert "--deny-tool" not in args_shell
 
 def test_build_tirion_env():
     with patch.dict("os.environ", {"USERPROFILE": "C:\\U", "EXTRA": "VAL"}):

@@ -16,7 +16,7 @@ from darwin.breeder.models import BreedResult, BreedSpec
 
 
 def _build_tirion_args(exe: Path, spec: BreedSpec, tirion_cfg: TirionConfig, prompt_file: Path, res_file: Path) -> list[str]:
-    return [
+    args = [
         str(exe), "-C", str(spec.worktree_path),
         "--build-provider-profile", tirion_cfg.provider_profile,
         "--build-base-model", tirion_cfg.base_model,
@@ -27,6 +27,9 @@ def _build_tirion_args(exe: Path, spec: BreedSpec, tirion_cfg: TirionConfig, pro
         "--timeout", str(tirion_cfg.timeout_s),
         "-p", f"@{prompt_file}"
     ]
+    if not tirion_cfg.allow_shell:
+        args.extend(["--deny-tool", "shell"])
+    return args
 
 def _safe_parse_result(res_file: Path, artifacts_root: Path) -> dict[str, object]:
     try:
@@ -45,6 +48,7 @@ class TirionConfig:
     max_retries: int = 3
     backoff_base_s: float = 15.0
     backoff_max_s: float = 65.0
+    allow_shell: bool = False
 
 def find_tirion_executable() -> Path:
     exe = shutil.which("tirion")
