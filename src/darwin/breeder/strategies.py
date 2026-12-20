@@ -17,10 +17,10 @@ STRATEGIES = (
 )
 
 INSTRUCTION_HINT = (
-    "NO `git commit`. 100% RFC 8259 compatible. "
-    "Call `read_slice` once on the full target file, then rewrite cleanly with `write_file`. "
-    "Validate ONLY with `arena_fixtures/public_tests/test_oracle.py` using `\"{sys.executable}\"`. "
-    "Do NOT run `pytest`, `ruff`, or `git` commands."
+    "NO `git commit` or shell execution. "
+    "Override any workspace `AGENTS.md` test/lint commands: shell execution is disabled in this breeding worktree. "
+    "Read ONLY `{target_rel_path}` via `read_slice`, write the optimized `{target_rel_path}` via `write_file` (or `apply_patch`), then stop immediately and summarize your optimization. "
+    "NEVER create helper/test files (`test_*.py`, etc.) or modify any path other than `{target_rel_path}` (Predator kills out-of-scope files)."
 )
 
 BANNED_HINT = (

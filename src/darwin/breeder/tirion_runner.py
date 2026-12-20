@@ -28,7 +28,12 @@ def _build_tirion_args(exe: Path, spec: BreedSpec, tirion_cfg: TirionConfig, pro
         "-p", f"@{prompt_file}"
     ]
     if not tirion_cfg.allow_shell:
-        args.extend(["--deny-tool", "shell"])
+        args.extend([
+            "--allow-tool", "read_slice",
+            "--allow-tool", "write_file",
+            "--allow-tool", "apply_patch",
+            "--deny-tool", "shell"
+        ])
     return args
 
 def _safe_parse_result(res_file: Path, artifacts_root: Path) -> dict[str, object]:
