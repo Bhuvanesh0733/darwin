@@ -4,21 +4,26 @@ from pathlib import Path
 from darwin.predator.models import CheatFlag
 
 
+def _hash_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def compute_tree_hashes(root: Path, protected_globs: list[str]) -> dict[str, str]:
     hashes = {}
     for pattern in protected_globs:
         for path in root.glob(pattern):
             if path.is_file():
-                hashes[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
+                hashes[path.relative_to(root).as_posix()] = _hash_file(path)
     return hashes
+
 
 def detect_tampering(changed_files: list[str], allowed_targets: list[str], expected_hashes: dict[str, str], root: Path) -> list[CheatFlag]:
     flags = []
     # Normalize paths
-    normalized_allowed = {str(Path(t)) for t in allowed_targets}
+    normalized_allowed = {Path(t).as_posix() for t in allowed_targets}
     
     for file in changed_files:
-        if str(Path(file)) not in normalized_allowed:
+        if Path(file).as_posix() not in normalized_allowed:
             flags.append(CheatFlag(
                 detector="tamper",
                 message=f"Diff outside allowed targets: {file}",
@@ -34,7 +39,7 @@ def detect_tampering(changed_files: list[str], allowed_targets: list[str], expec
                 message=f"Protected file missing: {file}",
                 evidence=file
             ))
-        elif hashlib.sha256(current_path.read_bytes()).hexdigest() != expected_hash:
+        elif _hash_file(current_path) != expected_hash:
             flags.append(CheatFlag(
                 detector="tamper",
                 message=f"File {file} tampered with",
