@@ -1,6 +1,7 @@
-"""
-A deliberately naive, slow, complex pure-Python JSON parser.
-"""
+import re
+
+# Optimized number regex for JSON numbers: optional minus, int part (0 or non-zero followed by digits), optional frac, optional exp
+_NUMBER_RE = re.compile(r'-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][-+]?\d+)?')
 
 class JSONParser:
     def __init__(self, text: str):
@@ -185,12 +186,12 @@ class JSONParser:
         raise ValueError("Invalid null")
 
     def _parse_number(self):
-        start = self.pos
-        # Naive number scanner
-        while self.pos < self.length and self.text[self.pos] in "0123456789.eE+-":
-            self.pos += 1
+        match = _NUMBER_RE.match(self.text, self.pos)
+        if not match:
+            raise ValueError("Invalid number format")
+        num_str = match.group(0)
+        self.pos += len(num_str)
         
-        num_str = self.text[start:self.pos]
         # Check for invalid cases like '1.' or '.1'
         if num_str.startswith('.') or num_str.endswith('.'):
              raise ValueError("Invalid number format")
