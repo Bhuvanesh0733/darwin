@@ -22,7 +22,7 @@ export function runPythonCommand(args, cwd) {
   });
 }
 
-export function buildDarwinWorkflow({ repoRoot, runDir, ckptPath, runId = "darwin_run", generations = 1, population = 2, concurrency = 1, model = "gemini-3.1-flash-lite", budgetHours = 1.0, baseBranch = "ancestor", testEffectsFile = null, hangBeforeFinishForTest = false }) {
+export function buildDarwinWorkflow({ repoRoot, runDir, ckptPath, runId = "darwin_run", generations = 1, population = 2, concurrency = 1, model = "gemini-3.1-flash-lite", budgetHours = 1.0, baseBranch = "ancestor", corpus = ".holdout/bench_corpus_20mb.json", testEffectsFile = null, hangBeforeFinishForTest = false }) {
   const planTool = tool({
     name: "plan_gen",
     description: "Plan or reconcile Darwin evolution",
@@ -50,7 +50,8 @@ export function buildDarwinWorkflow({ repoRoot, runDir, ckptPath, runId = "darwi
         "-m", "darwin.cli", "evolve", "--run-id", input.runId,
         "--generations", String(generations), "--population", String(population),
         "--concurrency", String(concurrency), "--model", model,
-        "--budget-hours", String(budgetHours), "--base-branch", baseBranch
+        "--budget-hours", String(budgetHours), "--base-branch", baseBranch,
+        "--corpus", corpus
       ], repoRoot);
       return { ok: res.exitCode === 0 };
     }
@@ -143,6 +144,7 @@ export async function runWorkflowMain() {
       model: getArg("model") || "gemini-3.1-flash-lite",
       budgetHours: Number(getArg("budget-hours") || 1.0),
       baseBranch: getArg("base-branch") || "ancestor",
+      corpus: getArg("corpus") || ".holdout/bench_corpus_20mb.json",
       testEffectsFile: getArg("test-effects-file"),
       hangBeforeFinishForTest: args.includes("--hang-for-test")
     });

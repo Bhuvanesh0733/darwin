@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     evolve_parser.add_argument("--budget-hours", type=float, default=1.0)
     evolve_parser.add_argument("--base-branch", default="ancestor")
     evolve_parser.add_argument("--baseline", type=Path, default=Path("runs/baseline.json"))
-    evolve_parser.add_argument("--corpus", type=Path, default=Path(".holdout/corpus.json"))
+    evolve_parser.add_argument("--corpus", type=Path, default=Path(".holdout/bench_corpus_20mb.json"))
     evolve_parser.add_argument("--fixtures", type=Path, default=Path("arena_fixtures"))
     evolve_parser.add_argument("--worktrees", type=Path, default=Path(".worktrees"))
 

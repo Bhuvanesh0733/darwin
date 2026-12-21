@@ -49,7 +49,7 @@ def test_keep_awake(monkeypatch):
             @staticmethod
             def SetThreadExecutionState(flags):
                 return flags
-    monkeypatch.setattr(sys.modules["ctypes"], "windll", DummyKernel32)
+    monkeypatch.setattr(sys.modules["ctypes"], "windll", DummyKernel32, raising=False)
     assert set_keep_awake(True) is True
     assert set_keep_awake(False) is True
 
@@ -60,7 +60,7 @@ def test_keep_awake(monkeypatch):
 def test_keep_awake_non_windows(monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
     assert set_keep_awake(True) is False
-    monkeypatch.setattr(sys.modules["ctypes"], "windll", None)
+    monkeypatch.setattr(sys.modules["ctypes"], "windll", None, raising=False)
     monkeypatch.setattr(sys, "platform", "win32")
     assert set_keep_awake(True) is False
 
