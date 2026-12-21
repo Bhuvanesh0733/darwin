@@ -1,0 +1,12 @@
+{
+  "name": "darwin",
+  "version": "0.1.0",
+  "workflow": "orchestrator/workflow.mjs",
+  "agents": {
+    "planner": "Plan or reconcile evolution runs",
+    "breeder": "Generate and evaluate variants",
+    "verifier": "Analyze ambiguous variants and verify chain",
+    "historian": "Summarize status and manage evolution history"
+  },
+  "references": ["AGENTS.md"]
+}

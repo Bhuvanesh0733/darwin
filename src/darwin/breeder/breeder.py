@@ -272,3 +272,63 @@ def run_generation(
     return asyncio.run(run_generation_async(
         generation, run_id, parent_pool, parent_branches, strategy_stats, repo_root, worktrees_root, artifacts_root, corpus_path, baseline, config, tirion_cfg, fuzz_seed, bench_runs, allow_holdout, expected_hashes, base_seed_branch, hints, target_rel_path
     ))
+
+
+async def plan_generation_specs(
+    generation: int,
+    config: DarwinConfig,
+    parent_branches: dict[str, str],
+    parent_evals: list[EvaluationResult],
+    strategy_stats: dict[str, StrategyStats],
+    repo_root: Path,
+    worktrees_root: Path,
+    run_id: str,
+    extra_hints: tuple[str, ...] = (),
+    seed: int = 1337,
+    baseline: Any = None,
+    base_seed_branch: str = "ancestor"
+) -> list[BreedSpec]:
+    chooser = SeededChooser(seed + generation)
+    parents = select_parents(parent_evals, config.evolution.population, config.evolution.crossover_count, config.evolution.tournament_k, seed=seed + generation)
+    target_rel_path = config.target.paths[0]
+    specs = []
+    current_stats = dict(strategy_stats)
+    for i, (pa, pb) in enumerate(parents):
+        strategy = pick_strategy(current_stats, chooser).name
+        spec, _ = await _build_child_spec_and_prompt(
+            generation, i, run_id, worktrees_root, repo_root, parent_branches, base_seed_branch, pa, pb, strategy, target_rel_path, baseline, hints=list(extra_hints)
+        )
+        specs.append(spec)
+    return specs
+
+
+async def run_single_child_async(
+    spec: BreedSpec,
+    base_branch: str,
+    target_rel_path: str,
+    baseline: Any,
+    config: DarwinConfig,
+    tirion_cfg: TirionConfig,
+    repo_root: Path,
+    artifacts_root: Path,
+    corpus_path: Path,
+    fuzz_seed: int = 1337,
+    bench_runs: int = 5,
+    allow_holdout: bool = True,
+    expected_hashes: dict[str, str] | None = None,
+    worktrees_root: Path | None = None,
+    hints: list[str] | tuple[str, ...] = ()
+) -> tuple[BreedSpec, EvaluationResult]:
+    worktrees_root = worktrees_root or repo_root / "worktrees"
+    baseline_summary = format_parent_summary(None, baseline)
+    parent_summary = format_parent_summary(None, baseline)
+    if spec.is_crossover:
+        prompt = build_crossover_prompt(spec, target_rel_path, parent_summary, parent_summary, baseline_summary, hints=list(hints))
+    else:
+        prompt = build_mutation_prompt(spec, target_rel_path, parent_summary, baseline_summary, hints=list(hints))
+
+    semaphore = asyncio.Semaphore(1)
+    _, eval_res, _ = await _run_single_child(
+        spec, prompt, repo_root, target_rel_path, corpus_path, baseline, config, tirion_cfg, artifacts_root, fuzz_seed, bench_runs, allow_holdout, expected_hashes, semaphore, worktrees_root
+    )
+    return spec, eval_res
