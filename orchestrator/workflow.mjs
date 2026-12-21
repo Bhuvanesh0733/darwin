@@ -53,6 +53,11 @@ export function buildDarwinWorkflow({ repoRoot, runDir, ckptPath, runId = "darwi
         "--budget-hours", String(budgetHours), "--base-branch", baseBranch,
         "--corpus", corpus
       ], repoRoot);
+      if (res.stdout) process.stdout.write(res.stdout);
+      if (res.stderr) process.stderr.write(res.stderr);
+      if (res.exitCode !== 0) {
+        throw new Error(`darwin evolve exited with code ${res.exitCode}`);
+      }
       return { ok: res.exitCode === 0 };
     }
   });

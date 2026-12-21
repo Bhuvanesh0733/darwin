@@ -101,6 +101,8 @@ def build_evolution_report(run_dir: Path, repo_root: Path, baseline: Any, allowe
     champion = None
     if state.champion_id and state.champion_id in variants:
         champion = variants[state.champion_id]
+    elif survivors:
+        champion = max(survivors, key=lambda v: v.fitness)
         
     if load_diffs and champion:
          diff_text = load_git_diff_text(repo_root, state.base_branch, champion.branch_name, state.target_rel_path)

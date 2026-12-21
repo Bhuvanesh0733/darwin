@@ -289,6 +289,40 @@ def test_run_evolution_loop_scenarios(tmp_path, monkeypatch):
         )
 
 
+def test_reconstruct_pending_specs_returns_breedspec(tmp_path):
+    from darwin.orchestrator.models import ChildProgress, RunState
+    from darwin.orchestrator.supervisor import _reconstruct_pending_specs
+
+    # Mock RunState
+    worktrees_root = tmp_path / "worktrees"
+    run_id = "run1"
+
+    child1 = ChildProgress("v1", "PLANNED", "b1", "s1")
+    children = {"v1": child1}
+    state = RunState(
+        run_id=run_id,
+        generation=1,
+        stage="PLANNED",
+        target_rel_path="target",
+        base_branch="base",
+        children=children,
+        parent_branches={"base": "base", "v0": "b0"},
+        survivor_ids=[],
+        champion_id=None,
+        best_fitness=0.5,
+        plateau_count=0,
+        strategy_stats={},
+        started_utc="",
+        updated_utc="",
+    )
+
+    specs = _reconstruct_pending_specs(state, worktrees_root, "base")
+    assert len(specs) == 1
+    assert isinstance(specs[0], BreedSpec)
+    assert hasattr(specs[0], "is_crossover")
+    assert specs[0].parent_branch == "b0"
+
+
 def test_supervised_generation_non_executor(tmp_path, monkeypatch):
     run_dir = tmp_path / "run_non_exec"
     worktrees_root = tmp_path / "worktrees"

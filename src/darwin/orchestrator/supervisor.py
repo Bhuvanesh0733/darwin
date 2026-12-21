@@ -14,6 +14,7 @@ from darwin.breeder.breeder import (
     run_single_child_async,
     update_strategy_stats,
 )
+from darwin.breeder.models import BreedSpec
 from darwin.breeder.worktree import remove_worktree_async
 from darwin.orchestrator.keep_awake import KeepAwakeGuard
 from darwin.orchestrator.ledger import append_event
@@ -40,20 +41,23 @@ def _spec_attr(spec: Any, key: str) -> Any:
     return spec[key] if isinstance(spec, dict) else getattr(spec, key)
 
 
-def _reconstruct_pending_specs(existing_state: RunState, worktrees_root: Path, base_branch: str) -> list[Any]:
+def _reconstruct_pending_specs(existing_state: RunState, worktrees_root: Path, base_branch: str) -> list[BreedSpec]:
+    parent_branch = next((b for k, b in existing_state.parent_branches.items() if k != base_branch), base_branch)
     specs = []
-    for vid, child in existing_state.children.items():
+    for i, (vid, child) in enumerate(existing_state.children.items()):
         if child.stage != "JUDGED":
-            specs.append({
-                "variant_id": vid,
-                "generation": existing_state.generation,
-                "child_index": 0,  # Placeholder or reconstructable if needed
-                "strategy": child.strategy,
-                "parent_ids": [base_branch],
-                "parent_branch": base_branch,
-                "branch_name": child.branch_name,
-                "worktree_path": worktrees_root / existing_state.run_id / vid
-            })
+            specs.append(
+                BreedSpec(
+                    variant_id=vid,
+                    generation=existing_state.generation,
+                    child_index=i,
+                    strategy=child.strategy,
+                    parent_ids=(parent_branch,),
+                    parent_branch=parent_branch,
+                    branch_name=child.branch_name,
+                    worktree_path=worktrees_root / existing_state.run_id / vid,
+                )
+            )
     return specs
 
 
@@ -241,6 +245,7 @@ def _run_pending_children(
     artifacts_root: Path,
     corpus_path: Path,
     child_executor: Any,
+    baseline: Any = None,
 ) -> RunState:
     pending = next_pending_children(state)
     for vid in pending:
@@ -248,8 +253,9 @@ def _run_pending_children(
         if not spec:
             continue
         eval_res = _run_single_child_eval(
-            spec, state, repo_root, worktrees_root, config, tirion_cfg, artifacts_root, corpus_path, child_executor, baseline=None, bench_runs=3
+            spec, state, repo_root, worktrees_root, config, tirion_cfg, artifacts_root, corpus_path, child_executor, baseline=baseline, bench_runs=3
         )
+        print(f"[darwin] gen={state.generation} child={vid} strategy={_spec_attr(spec, 'strategy')} alive={eval_res.alive} speedup={eval_res.fitness.speedup:.2f}x fit={eval_res.fitness.total:.4f}", flush=True)
         branch_name = _spec_attr(spec, "branch_name")
         strategy = _spec_attr(spec, "strategy")
         progress = ChildProgress(
@@ -310,17 +316,28 @@ def _finalize_generation(
     new_best = max(best_fitness, champ_fitness)
     new_plateau = 0 if (champion and champ_fitness > best_fitness) else plateau_count + 1
 
-    state = replace(
-        state,
+    state = replace(state,
         stage="JUDGED",
         survivor_ids=[e.variant_id for e in survivors],
-        champion_id=champion.variant_id if champion else None,
+        champion_id=champion.variant_id if (champion and champ_fitness > best_fitness) else state.champion_id,
         best_fitness=new_best,
         plateau_count=new_plateau,
         strategy_stats=current_stats,
     )
     save_state(state, run_dir / "state.json", run_dir)
-    append_event(run_dir / "events.jsonl", run_dir, "generation completed", {"generation": state.generation})
+    append_event(
+        run_dir / "events.jsonl",
+        run_dir,
+        "generation completed",
+        {
+            "generation": state.generation,
+            "champion_id": state.champion_id,
+            "best_fitness": round(state.best_fitness, 6),
+            "best_speedup": round(champion.fitness.speedup, 4) if champion else 1.0,
+            "survivor_count": len(survivors),
+            "killed_count": len(evaluations) - len(survivors),
+        },
+    )
 
     outcome = GenerationOutcome(
         generation=state.generation,
@@ -391,6 +408,7 @@ def run_supervised_generation(
         artifacts_root,
         corpus_path,
         child_executor,
+        baseline=baseline,
     )
     return _finalize_generation(state, run_specs, run_dir, state.strategy_stats, state.best_fitness, state.plateau_count)
 

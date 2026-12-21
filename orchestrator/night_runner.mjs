@@ -62,7 +62,14 @@ export async function runNightSupervisor(argv = process.argv.slice(2)) {
         "--corpus", String(args["corpus"] || ".holdout/bench_corpus_20mb.json")
     ];
     if (fs.existsSync(ckptPath)) {
-      childArgs.push("--resume");
+      try {
+        const ckpt = JSON.parse(fs.readFileSync(ckptPath, "utf8"));
+        if (ckpt.checkpoint?.nextNodeIds?.length > 0) {
+          childArgs.push("--resume");
+        }
+      } catch (e) {
+        logEvent(`Failed to read checkpoint: ${e}`);
+      }
     }
 
     logEvent(`Starting workflow attempt ${attempt + 1}`);

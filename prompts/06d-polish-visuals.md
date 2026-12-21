@@ -3,6 +3,10 @@
 NEVER run ANY `git` command. NEVER use `# NOSONAR`, `# noqa`, `# nosec`, or bare `except Exception`.
 Keep ALL functions `complexipy <= 10`, zero external CDN/URLs in HTML, escape all dynamic text via `html.escape`.
 
+## 0. Preserve Global Best `champion_id` Across Generations
+- In `src/darwin/orchestrator/supervisor.py` (`_finalize_generation`): when a generation has no survivor beating `best_fitness`, preserve `state.champion_id` instead of overwriting it with `None` (`champion_id = champion.variant_id if (champion and champ_fitness > best_fitness) else state.champion_id`)!
+- In `src/darwin/report/historian.py` (`build_evolution_report`): if `state.champion_id` is `None` (or missing from `variants`) and `survivors` is non-empty, pick `max(survivors, key=lambda v: v.fitness)` as `champion` so the report always highlights the true best variant from the run!
+
 ## 1. Upgrade `src/darwin/report/html_report.py`
 Replace placeholder rects with real data-driven inline SVGs & interactive offline UI (keeping exact function names `render_lineage_svg`, `render_fitness_chart_svg`, `render_html_report`):
 - `render_lineage_svg(report)`:
