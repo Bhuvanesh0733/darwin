@@ -94,7 +94,8 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
             corpus_path=corpus_path,
             base_branch=args.base_branch,
             tirion_cfg=tirion_cfg,
-            allowed_runs_root=Path.cwd()
+            allowed_runs_root=Path.cwd(),
+            gen_pause_s=args.gen_pause_s
         )
         print(json.dumps({"run_id": state.run_id, "generation": state.generation, "stage": state.stage, "champion_id": state.champion_id, "best_fitness": state.best_fitness}))
         return 0
@@ -139,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     evolve_parser.add_argument("--corpus", type=Path, default=Path(".holdout/bench_corpus_20mb.json"))
     evolve_parser.add_argument("--fixtures", type=Path, default=Path("arena_fixtures"))
     evolve_parser.add_argument("--worktrees", type=Path, default=Path(".worktrees"))
+    evolve_parser.add_argument("--gen-pause-s", type=float, default=0.0)
 
     args = parser.parse_args(argv)
 

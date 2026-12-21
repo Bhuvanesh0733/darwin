@@ -464,6 +464,22 @@ def _advance_parent_pool(outcome: Any, state: RunState, parent_branches: dict[st
     return parent_evals, parent_branches
 
 
+def _cooldown_if_needed(
+    gen: int,
+    max_generations: int,
+    gen_pause_s: float,
+    start_t: float,
+    time_budget_hours: float,
+) -> None:
+    if gen < max_generations and gen_pause_s > 0:
+        elapsed = time.monotonic() - start_t
+        remaining = time_budget_hours * 3600 - elapsed
+        sleep_s = min(gen_pause_s, max(0.0, remaining))
+        if sleep_s > 0:
+            print(f"[darwin] cooling down {sleep_s:.0f}s before gen {gen + 1}", flush=True)
+            time.sleep(sleep_s)
+
+
 def run_evolution_loop(
     run_dir: Path,
     repo_root: Path,
@@ -478,6 +494,7 @@ def run_evolution_loop(
     tirion_cfg: Any = None,
     child_executor: Any = None,
     allowed_runs_root: Path | None = None,
+    gen_pause_s: float = 0.0,
 ) -> RunState:
     if allowed_runs_root:
         run_dir = resolve_safe_path(run_dir, allowed_runs_root)
@@ -529,6 +546,7 @@ def run_evolution_loop(
             best_fitness = state.best_fitness
             plateau_count = state.plateau_count
             strategy_stats = state.strategy_stats
+            _cooldown_if_needed(gen, max_generations, gen_pause_s, start_t, time_budget_hours)
 
     final_state = replace(state if state else init_run_state(run_dir.name, 1, config.target.paths[0], base_branch, baseline, [], parent_branches, strategy_stats), stage="COMPLETED")
     save_state(final_state, state_file, run_dir)

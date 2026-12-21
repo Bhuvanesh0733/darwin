@@ -59,7 +59,8 @@ export async function runNightSupervisor(argv = process.argv.slice(2)) {
         "--budget-hours", String(args["budget-hours"] || 1.0),
         "--model", String(args["model"] || "gemini-3.1-flash-lite"),
         "--base-branch", String(args["base-branch"] || "ancestor"),
-        "--corpus", String(args["corpus"] || ".holdout/bench_corpus_20mb.json")
+        "--corpus", String(args["corpus"] || ".holdout/bench_corpus_20mb.json"),
+        "--gen-pause-s", String(args["gen-pause-s"] || 0)
     ];
     if (fs.existsSync(ckptPath)) {
       try {
