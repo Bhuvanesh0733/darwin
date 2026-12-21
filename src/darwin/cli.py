@@ -63,7 +63,6 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
         worktrees = resolve_safe_path(args.worktrees, Path.cwd())
         baseline_path = resolve_safe_path(args.baseline, Path.cwd())
         corpus_path = resolve_safe_path(args.corpus, Path.cwd())
-        fixtures_dir = resolve_safe_path(args.fixtures, Path.cwd())
 
         config = load_config(Path.cwd() / "darwin.toml", Path.cwd())
         updated_config = dataclasses.replace(
@@ -78,7 +77,9 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
         tirion_cfg = TirionConfig(
             base_model=args.model,
             max_model_requests=10,
-            allow_shell=False
+            allow_shell=False,
+            timeout_s=120,
+            max_retries=1
         )
 
         state = run_evolution_loop(
@@ -89,7 +90,7 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
             max_generations=args.generations,
             time_budget_hours=args.budget_hours,
             baseline=baseline,
-            artifacts_root=fixtures_dir,
+            artifacts_root=run_dir / "artifacts",
             corpus_path=corpus_path,
             base_branch=args.base_branch,
             tirion_cfg=tirion_cfg,

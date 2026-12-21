@@ -223,7 +223,15 @@ def _build_child_judged_payload(state: RunState, spec: Any, vid: str, branch_nam
         "strategy": strategy,
         "branch_name": branch_name,
         "alive": eval_res.alive,
-        "killed_reason": (eval_res.predator.cause_of_death or "") if eval_res.predator and not eval_res.alive else "",
+        "killed_reason": (
+            eval_res.predator.cause_of_death
+            if eval_res.predator and eval_res.predator.cause_of_death
+            else (
+                f"tests failed (public={eval_res.tests.public_passed}, fuzz={eval_res.tests.fuzz_passed}, holdout={eval_res.tests.holdout_passed})"
+                if eval_res.tests
+                else "failed"
+            )
+        ) if not eval_res.alive else "",
         "cheating_flags": [f"{f.detector}: {f.message}" for f in eval_res.predator.flags] if eval_res.predator else [],
         "fitness": round(eval_res.fitness.total, 6),
         "median_ms": round(eval_res.benchmark.median_ms, 2) if eval_res.benchmark else 0.0,
