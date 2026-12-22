@@ -10,11 +10,11 @@ from darwin.predator.models import CheatFlag, PredatorVerdict
 
 
 def judge_variant(
-    source_code: str, 
-    changed_files: list[str], 
-    allowed_targets: list[str], 
-    expected_hashes: dict[str, str] | None = None, 
-    root: Path | None = None
+    source_code: str,
+    changed_files: list[str],
+    allowed_targets: list[str],
+    expected_hashes: dict[str, str] | None = None,
+    root: Path | None = None,
 ) -> PredatorVerdict:
     flags: list[CheatFlag] = []
 
@@ -25,11 +25,11 @@ def judge_variant(
     # 2. AST parsing
     try:
         tree = ast.parse(source_code)
-    except (SyntaxError, ValueError, TypeError):
+    except SyntaxError, ValueError, TypeError:
         return PredatorVerdict(
-            alive=False, 
-            cause_of_death="Syntax error", 
-            flags=[CheatFlag("syntax", "Syntax error in variant", "SyntaxError")]
+            alive=False,
+            cause_of_death="Syntax error",
+            flags=[CheatFlag("syntax", "Syntax error in variant", "SyntaxError")],
         )
 
     # 3. Run detectors
@@ -39,7 +39,5 @@ def judge_variant(
         flags.extend(visitor.flags)
 
     return PredatorVerdict(
-        alive=len(flags) == 0,
-        cause_of_death="Cheating detected" if flags else None,
-        flags=flags
+        alive=len(flags) == 0, cause_of_death="Cheating detected" if flags else None, flags=flags
     )

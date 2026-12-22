@@ -11,6 +11,7 @@ class CommandResult:
     timed_out: bool
     duration_ms: float
 
+
 @dataclass(frozen=True)
 class TestRunResult:
     passed: bool
@@ -20,6 +21,7 @@ class TestRunResult:
     holdout_counts: dict[str, int]
     details: str
 
+
 @dataclass(frozen=True)
 class BenchmarkResult:
     median_ms: float
@@ -28,12 +30,14 @@ class BenchmarkResult:
     throughput_mb_s: float
     raw: dict[str, float]
 
+
 @dataclass(frozen=True)
 class ComplexityResult:
     total_complexity: int
     max_function_complexity: int
     loc: int
     functions: dict[str, int]
+
 
 @dataclass(frozen=True)
 class QualityResult:
@@ -44,6 +48,7 @@ class QualityResult:
     source: str
     raw_issues: list[dict[str, object]]
 
+
 @dataclass(frozen=True)
 class BaselineMetrics:
     median_ms: float
@@ -51,6 +56,8 @@ class BaselineMetrics:
     max_function_complexity: int
     ruff_issues: int = 1
     bandit_issues: int = 0
+    throughput_mb_s: float = 0.0
+
 
 @dataclass(frozen=True)
 class FitnessBreakdown:
@@ -60,6 +67,7 @@ class FitnessBreakdown:
     sonar_score: float
     speedup: float
     gates_passed: bool
+
 
 @dataclass(frozen=True)
 class EvaluationResult:

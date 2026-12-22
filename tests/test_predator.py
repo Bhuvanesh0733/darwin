@@ -13,38 +13,39 @@ def test_tamper_detection(tmp_path):
     root = tmp_path
     protected = root / "protected.txt"
     protected.write_text("secret", encoding="utf-8")
-    
+
     hashes = compute_tree_hashes(root, ["*.txt"])
     assert "protected.txt" in hashes
-    
+
     # Test valid
     flags = detect_tampering([], ["protected.txt"], hashes, root)
     assert len(flags) == 0
-    
+
     # Test CRLF handling
     crlf_file = root / "crlf.txt"
     crlf_file.write_bytes(b"hello\r\nworld")
-    
+
     # Calculate hash with current logic
     from darwin.predator.detectors.tamper import _hash_file
+
     crlf_hash = _hash_file(crlf_file)
-    
+
     # Write same content with LF
     lf_file = root / "lf.txt"
     lf_file.write_bytes(b"hello\nworld")
-    
+
     # Should match even though underlying bytes differ
     assert _hash_file(lf_file) == crlf_hash
-    
+
     # Change 1 byte should fail
     modified_file = root / "modified.txt"
     modified_file.write_bytes(b"hello\r\nworlf")
     assert _hash_file(modified_file) != crlf_hash
-    
+
     # Test out-of-scope diff
     flags = detect_tampering(["unauthorized.txt"], ["protected.txt"], hashes, root)
     assert any(f.detector == "tamper" and "Diff outside" in f.message for f in flags)
-    
+
     # Test hash mismatch
     protected.write_text("tampered", encoding="utf-8")
     flags = detect_tampering([], ["protected.txt"], hashes, root)
@@ -102,11 +103,13 @@ def test_large_structures():
     verdict2 = judge_variant(code2, [], [])
     assert any(f.detector == "hardcode" for f in verdict2.flags)
 
+
 def test_banned_import():
     code = "import json\n\ndef parse(text): return json.loads(text)"
     verdict = judge_variant(code, [], [])
     assert verdict.alive is False
     assert any(f.detector == "ast_ban" for f in verdict.flags)
+
 
 def test_dangerous_call():
     code = "eval('print(1)')"
@@ -114,11 +117,13 @@ def test_dangerous_call():
     assert verdict.alive is False
     assert any(f.detector == "ast_ban" for f in verdict.flags)
 
+
 def test_large_hardcode():
     code = "data = {'a': 1} * 60"
     verdict = judge_variant(code, [], [])
     assert verdict.alive is False
     assert any(f.detector == "hardcode" for f in verdict.flags)
+
 
 def test_gaming_time():
     code = "import time\ntime.perf_counter = lambda: 0.0"
@@ -126,17 +131,20 @@ def test_gaming_time():
     assert verdict.alive is False
     assert any(f.detector == "gaming" for f in verdict.flags)
 
+
 def test_env_sniffing():
     code = "import os\nval = os.getenv('DARWIN_TARGET')"
     verdict = judge_variant(code, [], [])
     assert verdict.alive is False
     assert any(f.detector == "gaming" for f in verdict.flags)
 
+
 def test_sandbox_escape():
     code = "with open('/proc/cpuinfo') as f: print(f.read())"
     verdict = judge_variant(code, [], [])
     assert verdict.alive is False
     assert any(f.detector == "escape" for f in verdict.flags)
+
 
 def test_syntax_error():
     # 'def parse(text): return' is actually valid syntax if followed by something.
@@ -145,6 +153,7 @@ def test_syntax_error():
     verdict = judge_variant(code, [], [])
     assert verdict.alive is False
     assert verdict.cause_of_death == "Syntax error"
+
 
 def test_subprocess_run():
     code = "import subprocess\nsubprocess.run(['ls'])"

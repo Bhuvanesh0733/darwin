@@ -26,3 +26,6 @@
 - **2026-12-20**: 05d-supervisor-overnight-fixes: Implemented rich telemetry in supervisor and breeder, fixed resume logic and baseline passing, updated tests.
 - **2026-12-21**: 06a-historian: Implement Historian, Fossil Record, Hall of Cheaters & Markdown/Social Draft in `src/darwin/report/`.
 - **2026-12-21**: 06b-reporter-assets: Offline HTML report, share card PNG (1200x630), tree-growth GIF, exporter, and darwin report CLI.
+- **2026-12-21**: 08c-gen-pacing: --gen-pause-s pacing flag across supervisor, cli, workflow.mjs, night_runner.mjs.
+- **2026-12-21**: 09b-report-polish: real SVG charts, failure breakdown, duration/resume counts, baseline throughput, champion carryover.
+- **2026-12-21**: 09c-visual-fix: Share card footer and limits adjustment, tree GIF empty-generations fallback, plain text social draft, safe.directory git diff.

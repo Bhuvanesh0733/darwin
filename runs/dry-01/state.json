@@ -1,0 +1,63 @@
+{
+  "run_id": "dry-01",
+  "generation": 2,
+  "stage": "COMPLETED",
+  "target_rel_path": "targets/tangled_json.py",
+  "base_branch": "ancestor",
+  "children": {
+    "g02-c00": {
+      "variant_id": "g02-c00",
+      "stage": "JUDGED",
+      "branch_name": "evo/dry-01/g02-c00",
+      "strategy": "literal_fastpath",
+      "alive": false,
+      "fitness": 0.0,
+      "speedup": 0.0,
+      "complexity": 0
+    },
+    "g02-c01": {
+      "variant_id": "g02-c01",
+      "stage": "JUDGED",
+      "branch_name": "evo/dry-01/g02-c01",
+      "strategy": "flat_decomposition",
+      "alive": false,
+      "fitness": 0.0,
+      "speedup": 0.0,
+      "complexity": 0
+    }
+  },
+  "parent_branches": {
+    "ancestor": "ancestor",
+    "g01-c00": "evo/dry-01/g01-c00",
+    "g01-c01": "evo/dry-01/g01-c01"
+  },
+  "survivor_ids": [],
+  "champion_id": null,
+  "best_fitness": 0.720427,
+  "plateau_count": 1,
+  "strategy_stats": {
+    "number_regex_parse": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.720427
+    },
+    "container_hotloop": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.709728
+    },
+    "literal_fastpath": {
+      "attempts": 1,
+      "survivors": 0,
+      "total_reward": 0.0
+    },
+    "flat_decomposition": {
+      "attempts": 1,
+      "survivors": 0,
+      "total_reward": 0.0
+    }
+  },
+  "started_utc": "2026-12-21T12:57:41.595644+00:00",
+  "updated_utc": "2026-12-21T12:57:41.595657+00:00",
+  "resumed_count": 9
+}

@@ -41,8 +41,12 @@ def _spec_attr(spec: Any, key: str) -> Any:
     return spec[key] if isinstance(spec, dict) else getattr(spec, key)
 
 
-def _reconstruct_pending_specs(existing_state: RunState, worktrees_root: Path, base_branch: str) -> list[BreedSpec]:
-    parent_branch = next((b for k, b in existing_state.parent_branches.items() if k != base_branch), base_branch)
+def _reconstruct_pending_specs(
+    existing_state: RunState, worktrees_root: Path, base_branch: str
+) -> list[BreedSpec]:
+    parent_branch = next(
+        (b for k, b in existing_state.parent_branches.items() if k != base_branch), base_branch
+    )
     specs = []
     for i, (vid, child) in enumerate(existing_state.children.items()):
         if child.stage != "JUDGED":
@@ -73,6 +77,7 @@ def init_run_state(
     best_fitness: float = 0.5,
     plateau_count: int = 0,
     resumed_count: int = 0,
+    champion_id: str | None = None,
 ) -> RunState:
     children = {
         _spec_attr(spec, "variant_id"): ChildProgress(
@@ -93,7 +98,7 @@ def init_run_state(
         children=children,
         parent_branches=parent_branches,
         survivor_ids=[],
-        champion_id=None,
+        champion_id=champion_id,
         best_fitness=best_fitness,
         plateau_count=plateau_count,
         strategy_stats=strategy_stats,
@@ -104,10 +109,7 @@ def init_run_state(
 
 
 def reconcile_interrupted_run(
-    run_dir: Path,
-    repo_root: Path,
-    worktrees_root: Path,
-    allowed_runs_root: Path | None = None
+    run_dir: Path, repo_root: Path, worktrees_root: Path, allowed_runs_root: Path | None = None
 ) -> RunState:
     if allowed_runs_root:
         run_dir = resolve_safe_path(run_dir, allowed_runs_root)
@@ -119,12 +121,24 @@ def reconcile_interrupted_run(
     for vid in pending:
         wt_path = worktrees_root / state.run_id / vid
         try:
-            asyncio.run(remove_worktree_async(repo_root, wt_path, worktrees_root, keep_branch=False))
-        except (OSError, RuntimeError):
+            asyncio.run(
+                remove_worktree_async(repo_root, wt_path, worktrees_root, keep_branch=False)
+            )
+        except OSError, RuntimeError:
             pass
 
-    append_event(run_dir / "events.jsonl", run_dir, "process stopped", {"generation": state.generation, "pending": len(pending)})
-    append_event(run_dir / "events.jsonl", run_dir, f"picked up again from generation {state.generation}, child {k} of {n}", {"generation": state.generation, "child": k, "total": n})
+    append_event(
+        run_dir / "events.jsonl",
+        run_dir,
+        "process stopped",
+        {"generation": state.generation, "pending": len(pending)},
+    )
+    append_event(
+        run_dir / "events.jsonl",
+        run_dir,
+        f"picked up again from generation {state.generation}, child {k} of {n}",
+        {"generation": state.generation, "child": k, "total": n},
+    )
 
     new_state = replace(state, resumed_count=state.resumed_count + 1)
     save_state(new_state, run_dir / "state.json", run_dir)
@@ -215,11 +229,20 @@ def _run_single_child_eval(
     return eval_res
 
 
-def _build_child_judged_payload(state: RunState, spec: Any, vid: str, branch_name: str, strategy: str, eval_res: EvaluationResult) -> dict[str, object]:
+def _build_child_judged_payload(
+    state: RunState,
+    spec: Any,
+    vid: str,
+    branch_name: str,
+    strategy: str,
+    eval_res: EvaluationResult,
+) -> dict[str, object]:
     return {
         "generation": state.generation,
         "variant_id": vid,
-        "parent_ids": list(_spec_attr(spec, "parent_ids")) if hasattr(spec, "parent_ids") or (isinstance(spec, dict) and "parent_ids" in spec) else [state.base_branch],
+        "parent_ids": list(_spec_attr(spec, "parent_ids"))
+        if hasattr(spec, "parent_ids") or (isinstance(spec, dict) and "parent_ids" in spec)
+        else [state.base_branch],
         "strategy": strategy,
         "branch_name": branch_name,
         "alive": eval_res.alive,
@@ -231,11 +254,17 @@ def _build_child_judged_payload(state: RunState, spec: Any, vid: str, branch_nam
                 if eval_res.tests
                 else "failed"
             )
-        ) if not eval_res.alive else "",
-        "cheating_flags": [f"{f.detector}: {f.message}" for f in eval_res.predator.flags] if eval_res.predator else [],
+        )
+        if not eval_res.alive
+        else "",
+        "cheating_flags": [f"{f.detector}: {f.message}" for f in eval_res.predator.flags]
+        if eval_res.predator
+        else [],
         "fitness": round(eval_res.fitness.total, 6),
         "median_ms": round(eval_res.benchmark.median_ms, 2) if eval_res.benchmark else 0.0,
-        "throughput_mb_s": round(eval_res.benchmark.throughput_mb_s, 4) if eval_res.benchmark else 0.0,
+        "throughput_mb_s": round(eval_res.benchmark.throughput_mb_s, 4)
+        if eval_res.benchmark
+        else 0.0,
         "speedup": round(eval_res.fitness.speedup, 4),
         "complexity": eval_res.complexity.total_complexity if eval_res.complexity else 0,
         "max_complexity": eval_res.complexity.max_function_complexity if eval_res.complexity else 0,
@@ -261,9 +290,22 @@ def _run_pending_children(
         if not spec:
             continue
         eval_res = _run_single_child_eval(
-            spec, state, repo_root, worktrees_root, config, tirion_cfg, artifacts_root, corpus_path, child_executor, baseline=baseline, bench_runs=3
+            spec,
+            state,
+            repo_root,
+            worktrees_root,
+            config,
+            tirion_cfg,
+            artifacts_root,
+            corpus_path,
+            child_executor,
+            baseline=baseline,
+            bench_runs=3,
         )
-        print(f"[darwin] gen={state.generation} child={vid} strategy={_spec_attr(spec, 'strategy')} alive={eval_res.alive} speedup={eval_res.fitness.speedup:.2f}x fit={eval_res.fitness.total:.4f}", flush=True)
+        print(
+            f"[darwin] gen={state.generation} child={vid} strategy={_spec_attr(spec, 'strategy')} alive={eval_res.alive} speedup={eval_res.fitness.speedup:.2f}x fit={eval_res.fitness.total:.4f}",
+            flush=True,
+        )
         branch_name = _spec_attr(spec, "branch_name")
         strategy = _spec_attr(spec, "strategy")
         progress = ChildProgress(
@@ -324,10 +366,13 @@ def _finalize_generation(
     new_best = max(best_fitness, champ_fitness)
     new_plateau = 0 if (champion and champ_fitness > best_fitness) else plateau_count + 1
 
-    state = replace(state,
+    state = replace(
+        state,
         stage="JUDGED",
         survivor_ids=[e.variant_id for e in survivors],
-        champion_id=champion.variant_id if (champion and champ_fitness > best_fitness) else state.champion_id,
+        champion_id=champion.variant_id
+        if (champion and champ_fitness > best_fitness)
+        else state.champion_id,
         best_fitness=new_best,
         plateau_count=new_plateau,
         strategy_stats=current_stats,
@@ -359,6 +404,50 @@ def _finalize_generation(
     return state, outcome
 
 
+def _init_supervised_state(
+    run_dir: Path,
+    generation: int,
+    base_branch: str,
+    specs: list[Any] | None,
+    parent_branches: dict[str, str],
+    strategy_stats: dict[str, Any],
+    baseline: Any,
+    config: Any,
+    best_fitness: float,
+    plateau_count: int,
+    existing_state: RunState | None,
+    champion_id: str | None,
+) -> tuple[RunState, list[Any]]:
+    target_path = (
+        config.target.paths[0] if config and hasattr(config, "target") else "target.py"
+    )
+    if existing_state and existing_state.generation == generation:
+        return existing_state, (specs or [])
+
+    run_specs = specs or []
+    champ = (
+        champion_id
+        if champion_id is not None
+        else (existing_state.champion_id if existing_state else None)
+    )
+    state = init_run_state(
+        run_dir.name,
+        generation,
+        target_path,
+        base_branch,
+        baseline,
+        run_specs,
+        parent_branches,
+        strategy_stats,
+        best_fitness=best_fitness,
+        plateau_count=plateau_count,
+        champion_id=champ,
+    )
+    run_dir.mkdir(parents=True, exist_ok=True)
+    save_state(state, run_dir / "state.json", run_dir)
+    return state, run_specs
+
+
 def run_supervised_generation(
     run_dir: Path,
     repo_root: Path,
@@ -378,32 +467,27 @@ def run_supervised_generation(
     plateau_count: int = 0,
     existing_state: RunState | None = None,
     allowed_runs_root: Path | None = None,
+    champion_id: str | None = None,
 ) -> tuple[RunState, GenerationOutcome]:
     parent_branches = parent_branches or {}
     strategy_stats = strategy_stats or {}
     artifacts_root = artifacts_root or repo_root / "artifacts"
     corpus_path = corpus_path or repo_root / "corpus"
-    target_path = config.target.paths[0] if config and hasattr(config, "target") else "target.py"
 
-    if existing_state and existing_state.generation == generation:
-        state = existing_state
-        run_specs = specs or []
-    else:
-        run_specs = specs or []
-        state = init_run_state(
-            run_dir.name,
-            generation,
-            target_path,
-            base_branch,
-            baseline,
-            run_specs,
-            parent_branches,
-            strategy_stats,
-            best_fitness=best_fitness,
-            plateau_count=plateau_count,
-        )
-        run_dir.mkdir(parents=True, exist_ok=True)
-        save_state(state, run_dir / "state.json", run_dir)
+    state, run_specs = _init_supervised_state(
+        run_dir,
+        generation,
+        base_branch,
+        specs,
+        parent_branches,
+        strategy_stats,
+        baseline,
+        config,
+        best_fitness,
+        plateau_count,
+        existing_state,
+        champion_id,
+    )
 
     state = _run_pending_children(
         state,
@@ -418,7 +502,9 @@ def run_supervised_generation(
         child_executor,
         baseline=baseline,
     )
-    return _finalize_generation(state, run_specs, run_dir, state.strategy_stats, state.best_fitness, state.plateau_count)
+    return _finalize_generation(
+        state, run_specs, run_dir, state.strategy_stats, state.best_fitness, state.plateau_count
+    )
 
 
 def _init_loop_state(
@@ -427,7 +513,7 @@ def _init_loop_state(
     worktrees_root: Path,
     allowed_runs_root: Path | None,
     base_branch: str,
-) -> tuple[int, dict[str, str], dict[str, Any], float, int, RunState | None]:
+) -> tuple[int, dict[str, str], dict[str, Any], float, int, RunState | None, str | None]:
     state_file = run_dir / "state.json"
     parent_branches = {base_branch: base_branch}
     strategy_stats: dict[str, Any] = {}
@@ -439,8 +525,18 @@ def _init_loop_state(
     if state_file.exists():
         existing_state = load_state(state_file, run_dir)
         if existing_state.stage == "COMPLETED":
-            return start_gen, parent_branches, strategy_stats, best_fitness, plateau_count, existing_state
-        existing_state = reconcile_interrupted_run(run_dir, repo_root, worktrees_root, allowed_runs_root)
+            return (
+                start_gen,
+                parent_branches,
+                strategy_stats,
+                best_fitness,
+                plateau_count,
+                existing_state,
+                existing_state.champion_id,
+            )
+        existing_state = reconcile_interrupted_run(
+            run_dir, repo_root, worktrees_root, allowed_runs_root
+        )
         if not next_pending_children(existing_state):
             start_gen = existing_state.generation + 1
             existing_state = None
@@ -451,10 +547,21 @@ def _init_loop_state(
         best_fitness = existing_state.best_fitness if existing_state else best_fitness
         plateau_count = existing_state.plateau_count if existing_state else plateau_count
 
-    return start_gen, parent_branches, strategy_stats, best_fitness, plateau_count, existing_state
+    champion_id = existing_state.champion_id if existing_state else None
+    return (
+        start_gen,
+        parent_branches,
+        strategy_stats,
+        best_fitness,
+        plateau_count,
+        existing_state,
+        champion_id,
+    )
 
 
-def _advance_parent_pool(outcome: Any, state: RunState, parent_branches: dict[str, str]) -> tuple[list[Any], dict[str, str]]:
+def _advance_parent_pool(
+    outcome: Any, state: RunState, parent_branches: dict[str, str]
+) -> tuple[list[Any], dict[str, str]]:
     parent_evals = _default_parent_evals(state.best_fitness)
     if outcome.survivors:
         parent_evals = outcome.survivors
@@ -501,9 +608,15 @@ def run_evolution_loop(
     run_dir.mkdir(parents=True, exist_ok=True)
     start_t = time.monotonic()
 
-    start_gen, parent_branches, strategy_stats, best_fitness, plateau_count, existing_state = _init_loop_state(
-        run_dir, repo_root, worktrees_root, allowed_runs_root, base_branch
-    )
+    (
+        start_gen,
+        parent_branches,
+        strategy_stats,
+        best_fitness,
+        plateau_count,
+        existing_state,
+        champion_id,
+    ) = _init_loop_state(run_dir, repo_root, worktrees_root, allowed_runs_root, base_branch)
     if existing_state and existing_state.stage == "COMPLETED":
         return existing_state
 
@@ -515,11 +628,27 @@ def run_evolution_loop(
         for gen in range(start_gen, max_generations + 1):
             if (time.monotonic() - start_t) >= time_budget_hours * 3600:
                 break
-            gen_existing = existing_state if (existing_state and existing_state.generation == gen) else None
-            specs = _specs_for_run(
-                gen, config, parent_branches, parent_evals, strategy_stats,
-                repo_root, worktrees_root, run_dir.name, baseline, None, base_branch, plateau_count
-            ) if not gen_existing else _reconstruct_pending_specs(gen_existing, worktrees_root, base_branch)
+            gen_existing = (
+                existing_state if (existing_state and existing_state.generation == gen) else None
+            )
+            specs = (
+                _specs_for_run(
+                    gen,
+                    config,
+                    parent_branches,
+                    parent_evals,
+                    strategy_stats,
+                    repo_root,
+                    worktrees_root,
+                    run_dir.name,
+                    baseline,
+                    None,
+                    base_branch,
+                    plateau_count,
+                )
+                if not gen_existing
+                else _reconstruct_pending_specs(gen_existing, worktrees_root, base_branch)
+            )
 
             state, outcome = run_supervised_generation(
                 run_dir=run_dir,
@@ -540,15 +669,36 @@ def run_evolution_loop(
                 best_fitness=best_fitness,
                 plateau_count=plateau_count,
                 existing_state=gen_existing,
+                champion_id=champion_id,
             )
             existing_state = None
             parent_evals, parent_branches = _advance_parent_pool(outcome, state, parent_branches)
             best_fitness = state.best_fitness
             plateau_count = state.plateau_count
             strategy_stats = state.strategy_stats
+            champion_id = state.champion_id
             _cooldown_if_needed(gen, max_generations, gen_pause_s, start_t, time_budget_hours)
 
-    final_state = replace(state if state else init_run_state(run_dir.name, 1, config.target.paths[0], base_branch, baseline, [], parent_branches, strategy_stats), stage="COMPLETED")
+    final_state = replace(
+        state
+        if state
+        else init_run_state(
+            run_dir.name,
+            1,
+            config.target.paths[0],
+            base_branch,
+            baseline,
+            [],
+            parent_branches,
+            strategy_stats,
+        ),
+        stage="COMPLETED",
+    )
     save_state(final_state, state_file, run_dir)
-    append_event(run_dir / "events.jsonl", run_dir, "evolution completed", {"generation": final_state.generation})
+    append_event(
+        run_dir / "events.jsonl",
+        run_dir,
+        "evolution completed",
+        {"generation": final_state.generation},
+    )
     return final_state

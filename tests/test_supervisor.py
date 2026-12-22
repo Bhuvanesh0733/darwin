@@ -50,8 +50,16 @@ def test_escalation_hints():
     assert escalation_hints(0) == []
     assert escalation_hints(1) == ["cursor slicing", "precompiled regex"]
     assert escalation_hints(2) == ["jump dispatch table", "complexipy <= 8"]
-    assert escalation_hints(3) == ["C-speed str.find string scanning", "chunk escape table", "zero extra allocations"]
-    assert escalation_hints(5) == ["C-speed str.find string scanning", "chunk escape table", "zero extra allocations"]
+    assert escalation_hints(3) == [
+        "C-speed str.find string scanning",
+        "chunk escape table",
+        "zero extra allocations",
+    ]
+    assert escalation_hints(5) == [
+        "C-speed str.find string scanning",
+        "chunk escape table",
+        "zero extra allocations",
+    ]
 
 
 def test_init_run_state_dict_and_spec(tmp_path):
@@ -64,7 +72,7 @@ def test_init_run_state_dict_and_spec(tmp_path):
         parent_ids=(),
         parent_branch="base",
         branch_name="b2",
-        worktree_path=tmp_path / "wt"
+        worktree_path=tmp_path / "wt",
     )
     state = init_run_state("run1", 1, "target", "base", {}, [spec_dict, spec_obj], {}, {})
     assert state.run_id == "run1"
@@ -85,11 +93,14 @@ def test_reconcile_interrupted_run(tmp_path, monkeypatch):
         BreedSpec("g01-c02", 1, 2, "s3", (), "base", "b2", worktrees_root / "run1" / "g01-c02"),
     ]
     state = init_run_state("run1", 1, "target", "base", {}, specs, {}, {})
-    state = advance_child_stage(state, ChildProgress("g01-c00", "JUDGED", "b0", "s1", True, 0.8, 1.2, 10))
+    state = advance_child_stage(
+        state, ChildProgress("g01-c00", "JUDGED", "b0", "s1", True, 0.8, 1.2, 10)
+    )
     save_state(state, run_dir / "state.json", run_dir)
     append_event(run_dir / "events.jsonl", run_dir, "started", {})
 
     removed = []
+
     async def mock_remove(repo_root, wt_root, allowed, branch_name=None, keep_branch=True):
         if wt_root.name == "g01-c02":
             raise OSError("disk error")
@@ -115,15 +126,19 @@ def test_run_supervised_generation_fresh_and_resume(tmp_path):
     ]
 
     executed = []
+
     def dummy_executor(spec, hints):
         executed.append(spec.variant_id)
-        alive = (spec.variant_id == "g01-c00")
+        alive = spec.variant_id == "g01-c00"
         return EvaluationResult(
             variant_id=spec.variant_id,
             alive=alive,
             predator=PredatorVerdict(alive, "failed reason" if not alive else "", []),
-            tests=None, benchmark=None, complexity=None, quality=None,
-            fitness=FitnessBreakdown(0.9 if alive else 0.1, 0.0, 0.0, 0.0, 1.5, alive)
+            tests=None,
+            benchmark=None,
+            complexity=None,
+            quality=None,
+            fitness=FitnessBreakdown(0.9 if alive else 0.1, 0.0, 0.0, 0.0, 1.5, alive),
         )
 
     config = DummyConfig()
@@ -138,7 +153,7 @@ def test_run_supervised_generation_fresh_and_resume(tmp_path):
         config=config,
         child_executor=dummy_executor,
         allowed_runs_root=tmp_path,
-        baseline=baseline
+        baseline=baseline,
     )
     assert state.stage == "JUDGED"
     assert len(executed) == 2
@@ -156,7 +171,7 @@ def test_run_supervised_generation_fresh_and_resume(tmp_path):
         child_executor=dummy_executor,
         existing_state=state_same_gen,
         allowed_runs_root=tmp_path,
-        baseline=baseline
+        baseline=baseline,
     )
     assert state2.run_id == state.run_id
 
@@ -173,7 +188,7 @@ def test_run_supervised_generation_fresh_and_resume(tmp_path):
         child_executor=dummy_executor,
         existing_state=state_resumed,
         allowed_runs_root=tmp_path,
-        baseline=baseline
+        baseline=baseline,
     )
     assert "g01-c00" not in executed
     assert "g01-c01" in executed
@@ -189,8 +204,11 @@ def test_run_evolution_loop_scenarios(tmp_path, monkeypatch):
             variant_id=variant_id,
             alive=True,
             predator=PredatorVerdict(True, "", []),
-            tests=None, benchmark=None, complexity=None, quality=None,
-            fitness=FitnessBreakdown(0.95, 0.0, 0.0, 0.0, 1.5, True)
+            tests=None,
+            benchmark=None,
+            complexity=None,
+            quality=None,
+            fitness=FitnessBreakdown(0.95, 0.0, 0.0, 0.0, 1.5, True),
         )
 
     config = DummyConfig()
@@ -207,7 +225,7 @@ def test_run_evolution_loop_scenarios(tmp_path, monkeypatch):
         artifacts_root=tmp_path / "artifacts",
         corpus_path=tmp_path / "corpus",
         child_executor=dummy_executor,
-        allowed_runs_root=tmp_path
+        allowed_runs_root=tmp_path,
     )
     assert final_state.stage == "COMPLETED"
 
@@ -222,7 +240,7 @@ def test_run_evolution_loop_scenarios(tmp_path, monkeypatch):
         artifacts_root=tmp_path / "artifacts",
         corpus_path=tmp_path / "corpus",
         child_executor=dummy_executor,
-        allowed_runs_root=tmp_path
+        allowed_runs_root=tmp_path,
     )
     assert completed_state.stage == "COMPLETED"
 
@@ -238,17 +256,23 @@ def test_run_evolution_loop_scenarios(tmp_path, monkeypatch):
         artifacts_root=tmp_path / "artifacts",
         corpus_path=tmp_path / "corpus",
         child_executor=dummy_executor,
-        allowed_runs_root=tmp_path
+        allowed_runs_root=tmp_path,
     )
     assert zero_state.stage == "COMPLETED"
 
     run_dir_interrupt = tmp_path / "run_interrupt"
     run_dir_interrupt.mkdir()
     specs = [
-        BreedSpec("g01-c00", 1, 0, "s1", (), "base", "b0", worktrees_root / "run_interrupt" / "g01-c00"),
-        BreedSpec("g01-c01", 1, 1, "s2", (), "base", "b1", worktrees_root / "run_interrupt" / "g01-c01"),
+        BreedSpec(
+            "g01-c00", 1, 0, "s1", (), "base", "b0", worktrees_root / "run_interrupt" / "g01-c00"
+        ),
+        BreedSpec(
+            "g01-c01", 1, 1, "s2", (), "base", "b1", worktrees_root / "run_interrupt" / "g01-c01"
+        ),
     ]
-    st = init_run_state("run_interrupt", 1, "target.py", "base", {}, specs, {"ancestor": "base"}, {})
+    st = init_run_state(
+        "run_interrupt", 1, "target.py", "base", {}, specs, {"ancestor": "base"}, {}
+    )
     st = advance_child_stage(st, ChildProgress("g01-c00", "JUDGED", "b0", "s1", True, 0.9, 1.0, 5))
     save_state(st, run_dir_interrupt / "state.json", run_dir_interrupt)
     append_event(run_dir_interrupt / "events.jsonl", run_dir_interrupt, "started", {})
@@ -269,7 +293,7 @@ def test_run_evolution_loop_scenarios(tmp_path, monkeypatch):
         artifacts_root=tmp_path / "artifacts",
         corpus_path=tmp_path / "corpus",
         child_executor=dummy_executor,
-        allowed_runs_root=tmp_path
+        allowed_runs_root=tmp_path,
     )
     assert resumed_final.stage == "COMPLETED"
 
@@ -285,7 +309,7 @@ def test_run_evolution_loop_scenarios(tmp_path, monkeypatch):
             artifacts_root=tmp_path / "artifacts",
             corpus_path=tmp_path / "corpus",
             child_executor=dummy_executor,
-            allowed_runs_root=tmp_path
+            allowed_runs_root=tmp_path,
         )
 
 
@@ -327,7 +351,9 @@ def test_supervised_generation_non_executor(tmp_path, monkeypatch):
     run_dir = tmp_path / "run_non_exec"
     worktrees_root = tmp_path / "worktrees"
     specs = [
-        BreedSpec("g01-c00", 1, 0, "s1", (), "base", "b0", worktrees_root / "run_non_exec" / "g01-c00"),
+        BreedSpec(
+            "g01-c00", 1, 0, "s1", (), "base", "b0", worktrees_root / "run_non_exec" / "g01-c00"
+        ),
     ]
 
     async def mock_run_single_child(*args, **kwargs):
@@ -335,11 +361,16 @@ def test_supervised_generation_non_executor(tmp_path, monkeypatch):
             variant_id="g01-c00",
             alive=True,
             predator=PredatorVerdict(True, "", []),
-            tests=None, benchmark=None, complexity=None, quality=None,
-            fitness=FitnessBreakdown(0.9, 0.0, 0.0, 0.0, 1.0, True)
+            tests=None,
+            benchmark=None,
+            complexity=None,
+            quality=None,
+            fitness=FitnessBreakdown(0.9, 0.0, 0.0, 0.0, 1.0, True),
         )
 
-    monkeypatch.setattr("darwin.orchestrator.supervisor.run_single_child_async", mock_run_single_child)
+    monkeypatch.setattr(
+        "darwin.orchestrator.supervisor.run_single_child_async", mock_run_single_child
+    )
 
     config = DummyConfig()
     baseline = DummyBaseline()
@@ -353,7 +384,7 @@ def test_supervised_generation_non_executor(tmp_path, monkeypatch):
         config=config,
         child_executor=None,
         allowed_runs_root=tmp_path,
-        baseline=baseline
+        baseline=baseline,
     )
     assert state.stage == "JUDGED"
     assert outcome.champion is not None

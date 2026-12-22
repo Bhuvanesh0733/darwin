@@ -1,0 +1,124 @@
+{
+  "run_id": "night-01",
+  "generation": 10,
+  "stage": "COMPLETED",
+  "target_rel_path": "targets/tangled_json.py",
+  "base_branch": "ancestor",
+  "children": {
+    "g10-c00": {
+      "variant_id": "g10-c00",
+      "stage": "JUDGED",
+      "branch_name": "evo/night-01/g10-c00",
+      "strategy": "escape_lookup_chunks",
+      "alive": true,
+      "fitness": 0.726474,
+      "speedup": 6.006310678913375,
+      "complexity": 112
+    },
+    "g10-c01": {
+      "variant_id": "g10-c01",
+      "stage": "JUDGED",
+      "branch_name": "evo/night-01/g10-c01",
+      "strategy": "number_regex_parse",
+      "alive": true,
+      "fitness": 0.715658,
+      "speedup": 5.917761051868887,
+      "complexity": 133
+    },
+    "g10-c02": {
+      "variant_id": "g10-c02",
+      "stage": "JUDGED",
+      "branch_name": "evo/night-01/g10-c02",
+      "strategy": "whitespace_regex",
+      "alive": true,
+      "fitness": 0.665507,
+      "speedup": 3.777565807993446,
+      "complexity": 118
+    },
+    "g10-c03": {
+      "variant_id": "g10-c03",
+      "stage": "JUDGED",
+      "branch_name": "evo/night-01/g10-c03",
+      "strategy": "number_regex_parse",
+      "alive": false,
+      "fitness": 0.0,
+      "speedup": 0.0,
+      "complexity": 0
+    }
+  },
+  "parent_branches": {
+    "ancestor": "ancestor",
+    "g08-c01": "evo/night-01/g08-c01",
+    "g08-c02": "evo/night-01/g08-c02",
+    "g09-c00": "evo/night-01/g09-c00",
+    "g09-c02": "evo/night-01/g09-c02",
+    "g09-c03": "evo/night-01/g09-c03",
+    "g09-c01": "evo/night-01/g09-c01",
+    "g10-c00": "evo/night-01/g10-c00",
+    "g10-c01": "evo/night-01/g10-c01",
+    "g10-c02": "evo/night-01/g10-c02"
+  },
+  "survivor_ids": [
+    "g10-c00",
+    "g10-c01",
+    "g10-c02"
+  ],
+  "champion_id": null,
+  "best_fitness": 0.727732,
+  "plateau_count": 2,
+  "strategy_stats": {
+    "cursor_scanner": {
+      "attempts": 1,
+      "survivors": 0,
+      "total_reward": 0.0
+    },
+    "literal_fastpath": {
+      "attempts": 2,
+      "survivors": 2,
+      "total_reward": 1.4075250000000001
+    },
+    "fast_string_scan": {
+      "attempts": 1,
+      "survivors": 0,
+      "total_reward": 0.0
+    },
+    "quality_hardening": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.718861
+    },
+    "dispatch_table": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.639547
+    },
+    "flat_decomposition": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.705365
+    },
+    "container_hotloop": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.65844
+    },
+    "escape_lookup_chunks": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.726474
+    },
+    "number_regex_parse": {
+      "attempts": 2,
+      "survivors": 1,
+      "total_reward": 0.715658
+    },
+    "whitespace_regex": {
+      "attempts": 1,
+      "survivors": 1,
+      "total_reward": 0.665507
+    }
+  },
+  "started_utc": "2026-12-21T15:41:40.281569+00:00",
+  "updated_utc": "2026-12-21T15:41:40.281593+00:00",
+  "resumed_count": 0
+}

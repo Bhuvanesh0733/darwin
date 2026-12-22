@@ -8,6 +8,7 @@ class CheatFlag:
     evidence: str
     line: int | None = None
 
+
 @dataclass
 class PredatorVerdict:
     alive: bool

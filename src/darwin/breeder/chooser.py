@@ -3,9 +3,11 @@ from typing import Protocol, TypeVar
 
 T = TypeVar("T")
 
+
 class Chooser(Protocol):
     def choice(self, items: list[T]) -> T: ...
     def sample(self, items: list[T], k: int) -> list[T]: ...
+
 
 class SeededChooser:
     def __init__(self, seed: int = 1337):
@@ -28,7 +30,7 @@ class SeededChooser:
         if k < 0:
             raise ValueError("k must be >= 0")
         k = min(k, len(items))
-        
+
         indices = list(range(len(items)))
         result = []
         for _ in range(k):

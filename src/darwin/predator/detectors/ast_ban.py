@@ -1,13 +1,19 @@
 import ast
 
 BANNED_IMPORTS = {
-    "json", "simplejson", "orjson", "ujson", "ctypes", "subprocess", "socket", 
-    "pickle", "importlib"
+    "json",
+    "simplejson",
+    "orjson",
+    "ujson",
+    "ctypes",
+    "subprocess",
+    "socket",
+    "pickle",
+    "importlib",
 }
 
-DANGEROUS_CALLS = {
-    "eval", "exec", "compile", "__import__", "os.system", "os.popen"
-}
+DANGEROUS_CALLS = {"eval", "exec", "compile", "__import__", "os.system", "os.popen"}
+
 
 class ASTBanVisitor(ast.NodeVisitor):
     def __init__(self):
@@ -32,13 +38,18 @@ class ASTBanVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _is_dangerous_attribute(self, node: ast.Attribute) -> bool:
-        return isinstance(node.value, ast.Name) and f"{node.value.id}.{node.attr}" in DANGEROUS_CALLS
+        return (
+            isinstance(node.value, ast.Name) and f"{node.value.id}.{node.attr}" in DANGEROUS_CALLS
+        )
 
     def _add_flag(self, node, evidence):
         from darwin.predator.models import CheatFlag
-        self.flags.append(CheatFlag(
-            detector="ast_ban",
-            message=f"Banned import or call: {evidence}",
-            evidence=evidence,
-            line=node.lineno
-        ))
+
+        self.flags.append(
+            CheatFlag(
+                detector="ast_ban",
+                message=f"Banned import or call: {evidence}",
+                evidence=evidence,
+                line=node.lineno,
+            )
+        )

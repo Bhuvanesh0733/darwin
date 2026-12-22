@@ -20,6 +20,7 @@ class VariantRecord:
     diff_summary: str
     diff_snippet: str
 
+
 @dataclass(frozen=True)
 class GenerationRecord:
     generation: int
@@ -28,6 +29,7 @@ class GenerationRecord:
     best_speedup: float
     survivor_count: int
     killed_count: int
+
 
 @dataclass(frozen=True)
 class EvolutionReport:
@@ -50,3 +52,8 @@ class EvolutionReport:
     survivors: list[VariantRecord]
     fossils: list[VariantRecord]
     cheaters: list[VariantRecord]
+    champion_throughput_mb_s: float = 0.0
+    started_ist: str = ""
+    ended_ist: str = ""
+    duration_hours: float = 0.0
+    failure_breakdown: tuple[tuple[str, int], ...] = ()

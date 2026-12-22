@@ -39,7 +39,17 @@ def _cmd_reconcile(args: argparse.Namespace) -> int:
         worktrees = resolve_safe_path(args.worktrees, Path.cwd())
         repo_root = resolve_safe_path(args.repo_root, Path.cwd())
         state = reconcile_interrupted_run(run_dir, repo_root, worktrees, Path.cwd())
-        print(json.dumps({"run_id": state.run_id, "generation": state.generation, "stage": state.stage, "champion_id": state.champion_id, "best_fitness": state.best_fitness}))
+        print(
+            json.dumps(
+                {
+                    "run_id": state.run_id,
+                    "generation": state.generation,
+                    "stage": state.stage,
+                    "champion_id": state.champion_id,
+                    "best_fitness": state.best_fitness,
+                }
+            )
+        )
         return 0
     except (FileNotFoundError, ValueError, KeyError, OSError) as e:
         print(f"Error: {e}", file=sys.stderr)
@@ -50,12 +60,15 @@ def _cmd_report(args: argparse.Namespace) -> int:
     try:
         run_dir = resolve_safe_path(Path(args.runs_dir) / args.run_id, Path.cwd())
         baseline_path = resolve_safe_path(Path(args.baseline), Path.cwd())
-        artifacts = generate_run_report(run_dir, Path.cwd(), baseline_path, load_diffs=not args.no_diffs)
+        artifacts = generate_run_report(
+            run_dir, Path.cwd(), baseline_path, load_diffs=not args.no_diffs
+        )
         print(json.dumps({k: str(v) for k, v in artifacts.items()}))
         return 0
     except (FileNotFoundError, ValueError, KeyError, OSError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
+
 
 def _cmd_evolve(args: argparse.Namespace) -> int:
     try:
@@ -68,10 +81,8 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
         updated_config = dataclasses.replace(
             config,
             evolution=dataclasses.replace(
-                config.evolution,
-                population=args.population,
-                concurrency=args.concurrency
-            )
+                config.evolution, population=args.population, concurrency=args.concurrency
+            ),
         )
         baseline = load_baseline(baseline_path, Path.cwd())
         tirion_cfg = TirionConfig(
@@ -79,7 +90,7 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
             max_model_requests=10,
             allow_shell=False,
             timeout_s=120,
-            max_retries=1
+            max_retries=1,
         )
 
         state = run_evolution_loop(
@@ -95,9 +106,19 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
             base_branch=args.base_branch,
             tirion_cfg=tirion_cfg,
             allowed_runs_root=Path.cwd(),
-            gen_pause_s=args.gen_pause_s
+            gen_pause_s=args.gen_pause_s,
         )
-        print(json.dumps({"run_id": state.run_id, "generation": state.generation, "stage": state.stage, "champion_id": state.champion_id, "best_fitness": state.best_fitness}))
+        print(
+            json.dumps(
+                {
+                    "run_id": state.run_id,
+                    "generation": state.generation,
+                    "stage": state.stage,
+                    "champion_id": state.champion_id,
+                    "best_fitness": state.best_fitness,
+                }
+            )
+        )
         return 0
     except (FileNotFoundError, ValueError, KeyError, OSError) as e:
         print(f"Error: {e}", file=sys.stderr)
@@ -137,7 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     evolve_parser.add_argument("--budget-hours", type=float, default=1.0)
     evolve_parser.add_argument("--base-branch", default="ancestor")
     evolve_parser.add_argument("--baseline", type=Path, default=Path("runs/baseline.json"))
-    evolve_parser.add_argument("--corpus", type=Path, default=Path(".holdout/bench_corpus_20mb.json"))
+    evolve_parser.add_argument(
+        "--corpus", type=Path, default=Path(".holdout/bench_corpus_20mb.json")
+    )
     evolve_parser.add_argument("--fixtures", type=Path, default=Path("arena_fixtures"))
     evolve_parser.add_argument("--worktrees", type=Path, default=Path(".worktrees"))
     evolve_parser.add_argument("--gen-pause-s", type=float, default=0.0)

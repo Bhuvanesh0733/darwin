@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Evolution Report: night-02</title>
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; padding: 40px; max-width: 1200px; margin: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        .card h3 { margin-top: 0; color: #94a3b8; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .card p { font-size: 1.875rem; font-weight: bold; margin: 10px 0 0 0; color: #f8fafc; }
+        .card .sub { font-size: 0.875rem; color: #64748b; font-weight: normal; }
+        h1, h2 { color: #10b981; }
+        .meta-bar { background: #1e293b; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 40px; border: 1px solid #334155; }
+        .meta-bar span { color: #94a3b8; }
+        .meta-bar b { color: #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid #334155; color: #94a3b8; font-size: 0.875rem; }
+        td { padding: 12px; border-bottom: 1px solid #334155; }
+        tr:hover { background: #1e293b; }
+        pre { background: #000; padding: 15px; border-radius: 8px; overflow-x: auto; color: #10b981; font-family: monospace; font-size: 0.875rem; }
+        details { background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid #334155; margin-top: 20px; }
+        summary { cursor: pointer; font-weight: bold; padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Evolution Report: night-02</h1>
+    <p style="color: #64748b; margin-bottom: 30px;">Target: <code>targets/tangled_json.py</code></p>
+
+    <div class="meta-bar">
+        <div><span>Chain:</span> <b>✅ Valid</b> (117 events)</div>
+        <div><span>Resumes:</span> <b>7</b></div>
+        <div><span>Window:</span> <b>2026-12-21T21:15:36.056613+05:30 → 2026-12-22T05:11:10.277976+05:30</b> (7.93h)</div>
+    </div>
+
+    <div class="grid">
+        <div class="card"><h3>Champion Speedup</h3><p>6.83x</p><div class="sub">vs 15067.3ms baseline</div></div>
+        <div class="card"><h3>Latency</h3><p>2206.2ms</p><div class="sub">median per op</div></div>
+        <div class="card"><h3>Throughput</h3><p>8.65 <span style="font-size: 1rem;">MB/s</span></p><div class="sub">baseline: 1.27 MB/s</div></div>
+        <div class="card"><h3>Complexity</h3><p>95</p><div class="sub">drop of 1 points</div></div>
+    </div>
+    
+    <h2>Lineage</h2>
+    <div style="overflow-x: auto; margin-bottom: 40px;"><svg width="4180" height="160" viewBox="0 0 4180 160" xmlns="http://www.w3.org/2000/svg">
+<style>.node { font: 10px sans-serif; fill: white; } line { stroke: #475569; stroke-width: 1.5; } .alive { fill: #22c55e; } .cheater { fill: #ef4444; } .fossil { fill: #64748b; } .champion { stroke: #facc15; stroke-width: 3; }</style>
+<rect width="100%" height="100%" fill="#1e293b" rx="8"/>
+<line x1="50" y1="80" x2="170" y2="50"/>
+<line x1="50" y1="80" x2="170" y2="90"/>
+<line x1="170" y1="50" x2="290" y2="50"/>
+<line x1="170" y1="90" x2="290" y2="50"/>
+<line x1="170" y1="50" x2="290" y2="90"/>
+<line x1="170" y1="90" x2="290" y2="90"/>
+<line x1="290" y1="90" x2="410" y2="50"/>
+<line x1="290" y1="50" x2="410" y2="50"/>
+<line x1="410" y1="90" x2="530" y2="50"/>
+<line x1="410" y1="50" x2="530" y2="50"/>
+<line x1="410" y1="50" x2="530" y2="90"/>
+<line x1="410" y1="90" x2="530" y2="90"/>
+<line x1="530" y1="90" x2="650" y2="50"/>
+<line x1="530" y1="50" x2="650" y2="50"/>
+<line x1="530" y1="90" x2="650" y2="90"/>
+<line x1="530" y1="50" x2="650" y2="90"/>
+<line x1="650" y1="90" x2="770" y2="50"/>
+<line x1="650" y1="50" x2="770" y2="50"/>
+<line x1="650" y1="90" x2="770" y2="90"/>
+<line x1="650" y1="50" x2="770" y2="90"/>
+<line x1="770" y1="50" x2="890" y2="50"/>
+<line x1="770" y1="90" x2="890" y2="50"/>
+<line x1="770" y1="50" x2="890" y2="90"/>
+<line x1="770" y1="90" x2="890" y2="90"/>
+<line x1="1010" y1="90" x2="1130" y2="50"/>
+<line x1="1010" y1="90" x2="1130" y2="90"/>
+<line x1="1130" y1="90" x2="1250" y2="50"/>
+<line x1="1130" y1="50" x2="1250" y2="50"/>
+<line x1="1130" y1="90" x2="1250" y2="90"/>
+<line x1="1130" y1="50" x2="1250" y2="90"/>
+<line x1="1250" y1="50" x2="1370" y2="50"/>
+<line x1="1250" y1="90" x2="1370" y2="50"/>
+<line x1="1250" y1="50" x2="1370" y2="90"/>
+<line x1="1250" y1="90" x2="1370" y2="90"/>
+<line x1="1370" y1="90" x2="1490" y2="50"/>
+<line x1="1370" y1="50" x2="1490" y2="50"/>
+<line x1="1370" y1="50" x2="1490" y2="90"/>
+<line x1="1370" y1="90" x2="1490" y2="90"/>
+<line x1="50" y1="80" x2="1610" y2="50"/>
+<line x1="50" y1="80" x2="1610" y2="90"/>
+<line x1="50" y1="80" x2="1730" y2="50"/>
+<line x1="50" y1="80" x2="1730" y2="90"/>
+<line x1="50" y1="80" x2="1850" y2="50"/>
+<line x1="50" y1="80" x2="1850" y2="90"/>
+<line x1="50" y1="80" x2="1970" y2="50"/>
+<line x1="50" y1="80" x2="1970" y2="90"/>
+<line x1="50" y1="80" x2="2090" y2="50"/>
+<line x1="50" y1="80" x2="2090" y2="90"/>
+<line x1="50" y1="80" x2="2210" y2="50"/>
+<line x1="50" y1="80" x2="2210" y2="90"/>
+<line x1="50" y1="80" x2="2330" y2="50"/>
+<line x1="50" y1="80" x2="2330" y2="90"/>
+<line x1="50" y1="80" x2="2450" y2="50"/>
+<line x1="50" y1="80" x2="2450" y2="90"/>
+<line x1="50" y1="80" x2="2570" y2="50"/>
+<line x1="50" y1="80" x2="2570" y2="90"/>
+<line x1="50" y1="80" x2="2690" y2="50"/>
+<line x1="50" y1="80" x2="2690" y2="90"/>
+<line x1="50" y1="80" x2="2810" y2="50"/>
+<line x1="50" y1="80" x2="2810" y2="90"/>
+<line x1="50" y1="80" x2="2930" y2="50"/>
+<line x1="50" y1="80" x2="2930" y2="90"/>
+<line x1="50" y1="80" x2="3050" y2="50"/>
+<line x1="50" y1="80" x2="3050" y2="90"/>
+<line x1="50" y1="80" x2="3170" y2="50"/>
+<line x1="50" y1="80" x2="3170" y2="90"/>
+<line x1="50" y1="80" x2="3290" y2="50"/>
+<line x1="50" y1="80" x2="3290" y2="90"/>
+<line x1="50" y1="80" x2="3410" y2="50"/>
+<line x1="50" y1="80" x2="3410" y2="90"/>
+<line x1="50" y1="80" x2="3530" y2="50"/>
+<line x1="50" y1="80" x2="3530" y2="90"/>
+<line x1="50" y1="80" x2="3650" y2="50"/>
+<line x1="50" y1="80" x2="3650" y2="90"/>
+<line x1="50" y1="80" x2="3770" y2="50"/>
+<line x1="50" y1="80" x2="3770" y2="90"/>
+<line x1="50" y1="80" x2="3890" y2="50"/>
+<line x1="50" y1="80" x2="3890" y2="90"/>
+<line x1="50" y1="80" x2="4010" y2="50"/>
+<line x1="50" y1="80" x2="4010" y2="90"/>
+<line x1="50" y1="80" x2="4130" y2="50"/>
+<line x1="50" y1="80" x2="4130" y2="90"/>
+<circle cx="50" cy="80" r="8" class="alive"><title>ancestor</title></circle>
+<text x="60" y="84" class="node">ancestor</text>
+<circle cx="170" cy="50" r="8" class="alive" class="champion"><title>g01-c00</title></circle>
+<text x="180" y="54" class="node">g01-c00</text>
+<circle cx="170" cy="90" r="8" class="alive"><title>g01-c01</title></circle>
+<circle cx="290" cy="50" r="8" class="alive"><title>g02-c00</title></circle>
+<circle cx="290" cy="90" r="8" class="alive"><title>g02-c01</title></circle>
+<circle cx="410" cy="50" r="8" class="alive"><title>g03-c00</title></circle>
+<circle cx="410" cy="90" r="8" class="alive"><title>g03-c01</title></circle>
+<circle cx="530" cy="50" r="8" class="alive"><title>g04-c00</title></circle>
+<circle cx="530" cy="90" r="8" class="alive"><title>g04-c01</title></circle>
+<circle cx="650" cy="50" r="8" class="alive"><title>g05-c00</title></circle>
+<circle cx="650" cy="90" r="8" class="alive"><title>g05-c01</title></circle>
+<circle cx="770" cy="50" r="8" class="alive"><title>g06-c00</title></circle>
+<circle cx="770" cy="90" r="8" class="alive"><title>g06-c01</title></circle>
+<circle cx="890" cy="50" r="8" class="alive"><title>g07-c00</title></circle>
+<circle cx="890" cy="90" r="8" class="alive"><title>g07-c01</title></circle>
+<circle cx="1010" cy="50" r="8" class="fossil"><title>g08-c00</title></circle>
+<circle cx="1010" cy="90" r="8" class="alive"><title>g08-c01</title></circle>
+<circle cx="1130" cy="50" r="8" class="alive"><title>g09-c00</title></circle>
+<circle cx="1130" cy="90" r="8" class="alive"><title>g09-c01</title></circle>
+<circle cx="1250" cy="50" r="8" class="alive"><title>g10-c00</title></circle>
+<circle cx="1250" cy="90" r="8" class="alive"><title>g10-c01</title></circle>
+<circle cx="1370" cy="50" r="8" class="alive"><title>g11-c00</title></circle>
+<circle cx="1370" cy="90" r="8" class="alive"><title>g11-c01</title></circle>
+<circle cx="1490" cy="50" r="8" class="fossil"><title>g12-c00</title></circle>
+<circle cx="1490" cy="90" r="8" class="fossil"><title>g12-c01</title></circle>
+<circle cx="1610" cy="50" r="8" class="fossil"><title>g13-c00</title></circle>
+<circle cx="1610" cy="90" r="8" class="fossil"><title>g13-c01</title></circle>
+<circle cx="1730" cy="50" r="8" class="fossil"><title>g14-c00</title></circle>
+<circle cx="1730" cy="90" r="8" class="fossil"><title>g14-c01</title></circle>
+<circle cx="1850" cy="50" r="8" class="fossil"><title>g15-c00</title></circle>
+<circle cx="1850" cy="90" r="8" class="fossil"><title>g15-c01</title></circle>
+<circle cx="1970" cy="50" r="8" class="fossil"><title>g16-c00</title></circle>
+<circle cx="1970" cy="90" r="8" class="fossil"><title>g16-c01</title></circle>
+<circle cx="2090" cy="50" r="8" class="fossil"><title>g17-c00</title></circle>
+<circle cx="2090" cy="90" r="8" class="fossil"><title>g17-c01</title></circle>
+<circle cx="2210" cy="50" r="8" class="fossil"><title>g18-c00</title></circle>
+<circle cx="2210" cy="90" r="8" class="fossil"><title>g18-c01</title></circle>
+<circle cx="2330" cy="50" r="8" class="fossil"><title>g19-c00</title></circle>
+<circle cx="2330" cy="90" r="8" class="fossil"><title>g19-c01</title></circle>
+<circle cx="2450" cy="50" r="8" class="fossil"><title>g20-c00</title></circle>
+<circle cx="2450" cy="90" r="8" class="fossil"><title>g20-c01</title></circle>
+<circle cx="2570" cy="50" r="8" class="fossil"><title>g21-c00</title></circle>
+<circle cx="2570" cy="90" r="8" class="fossil"><title>g21-c01</title></circle>
+<circle cx="2690" cy="50" r="8" class="fossil"><title>g22-c00</title></circle>
+<circle cx="2690" cy="90" r="8" class="fossil"><title>g22-c01</title></circle>
+<circle cx="2810" cy="50" r="8" class="fossil"><title>g23-c00</title></circle>
+<circle cx="2810" cy="90" r="8" class="fossil"><title>g23-c01</title></circle>
+<circle cx="2930" cy="50" r="8" class="fossil"><title>g24-c00</title></circle>
+<circle cx="2930" cy="90" r="8" class="fossil"><title>g24-c01</title></circle>
+<circle cx="3050" cy="50" r="8" class="fossil"><title>g25-c00</title></circle>
+<circle cx="3050" cy="90" r="8" class="fossil"><title>g25-c01</title></circle>
+<circle cx="3170" cy="50" r="8" class="fossil"><title>g26-c00</title></circle>
+<circle cx="3170" cy="90" r="8" class="fossil"><title>g26-c01</title></circle>
+<circle cx="3290" cy="50" r="8" class="fossil"><title>g27-c00</title></circle>
+<circle cx="3290" cy="90" r="8" class="fossil"><title>g27-c01</title></circle>
+<circle cx="3410" cy="50" r="8" class="fossil"><title>g28-c00</title></circle>
+<circle cx="3410" cy="90" r="8" class="fossil"><title>g28-c01</title></circle>
+<circle cx="3530" cy="50" r="8" class="fossil"><title>g29-c00</title></circle>
+<circle cx="3530" cy="90" r="8" class="fossil"><title>g29-c01</title></circle>
+<circle cx="3650" cy="50" r="8" class="fossil"><title>g30-c00</title></circle>
+<circle cx="3650" cy="90" r="8" class="fossil"><title>g30-c01</title></circle>
+<circle cx="3770" cy="50" r="8" class="fossil"><title>g31-c00</title></circle>
+<circle cx="3770" cy="90" r="8" class="fossil"><title>g31-c01</title></circle>
+<circle cx="3890" cy="50" r="8" class="fossil"><title>g32-c00</title></circle>
+<circle cx="3890" cy="90" r="8" class="fossil"><title>g32-c01</title></circle>
+<circle cx="4010" cy="50" r="8" class="fossil"><title>g33-c00</title></circle>
+<circle cx="4010" cy="90" r="8" class="fossil"><title>g33-c01</title></circle>
+<circle cx="4130" cy="50" r="8" class="fossil"><title>g34-c00</title></circle>
+<circle cx="4130" cy="90" r="8" class="fossil"><title>g34-c01</title></circle>
+<text x="50" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G0</text>
+<text x="170" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G1</text>
+<text x="290" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G2</text>
+<text x="410" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G3</text>
+<text x="530" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G4</text>
+<text x="650" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G5</text>
+<text x="770" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G6</text>
+<text x="890" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G7</text>
+<text x="1010" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G8</text>
+<text x="1130" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G9</text>
+<text x="1250" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G10</text>
+<text x="1370" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G11</text>
+<text x="1490" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G12</text>
+<text x="1610" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G13</text>
+<text x="1730" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G14</text>
+<text x="1850" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G15</text>
+<text x="1970" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G16</text>
+<text x="2090" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G17</text>
+<text x="2210" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G18</text>
+<text x="2330" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G19</text>
+<text x="2450" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G20</text>
+<text x="2570" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G21</text>
+<text x="2690" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G22</text>
+<text x="2810" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G23</text>
+<text x="2930" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G24</text>
+<text x="3050" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G25</text>
+<text x="3170" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G26</text>
+<text x="3290" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G27</text>
+<text x="3410" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G28</text>
+<text x="3530" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G29</text>
+<text x="3650" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G30</text>
+<text x="3770" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G31</text>
+<text x="3890" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G32</text>
+<text x="4010" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G33</text>
+<text x="4130" y="150" fill="#94a3b8" font-size="10" text-anchor="middle">G34</text>
+</svg></div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 40px; margin-top: 40px;">
+        <div>
+            <h2>Fitness Progression</h2>
+            <svg width="600" height="250" viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg">
+<rect width="100%" height="100%" fill="#1e293b" rx="8"/>
+<line x1="40" y1="40.0" x2="560" y2="40.0" stroke="#334155" stroke-dasharray="4"/>
+<line x1="40" y1="82.5" x2="560" y2="82.5" stroke="#334155" stroke-dasharray="4"/>
+<line x1="40" y1="125.0" x2="560" y2="125.0" stroke="#334155" stroke-dasharray="4"/>
+<line x1="40" y1="167.5" x2="560" y2="167.5" stroke="#334155" stroke-dasharray="4"/>
+<line x1="40" y1="210.0" x2="560" y2="210.0" stroke="#334155" stroke-dasharray="4"/>
+<polyline fill="none" stroke="#3b82f6" stroke-width="2" points="55.294117647058826,40.0 70.58823529411765,40.0 85.88235294117646,40.0 101.17647058823529,40.0 116.47058823529412,40.0 131.76470588235293,40.0 147.05882352941177,40.0 162.35294117647058,40.0 177.64705882352942,40.0 192.94117647058823,40.0 208.23529411764707,40.0 223.52941176470588,40.0 238.8235294117647,40.0 254.1176470588235,40.0 269.4117647058823,40.0 284.70588235294116,40.0 300.0,40.0 315.29411764705884,40.0 330.5882352941177,40.0 345.88235294117646,40.0 361.1764705882353,40.0 376.47058823529414,40.0 391.764705882353,40.0 407.05882352941177,40.0 422.3529411764706,40.0 437.6470588235294,40.0 452.94117647058823,40.0 468.235294117647,40.0 483.52941176470586,40.0 498.8235294117647,40.0 514.1176470588235,40.0 529.4117647058823,40.0 544.7058823529412,40.0 560.0,40.0"/>
+<polyline fill="none" stroke="#22c55e" stroke-width="2" points="55.294117647058826,40.0 70.58823529411765,115.34950802389596 85.88235294117646,113.38306782242005 101.17647058823529,132.13394635117723 116.47058823529412,112.25049783296241 131.76470588235293,120.73854984186482 147.05882352941177,107.52855218460817 162.35294117647058,122.26440787161765 177.64705882352942,134.14270235445707 192.94117647058823,142.44904533208387 208.23529411764707,124.91287923158019 223.52941176470588,185.10835188005154 238.8235294117647,185.10835188005154 254.1176470588235,185.10835188005154 269.4117647058823,185.10835188005154 284.70588235294116,185.10835188005154 300.0,185.10835188005154 315.29411764705884,185.10835188005154 330.5882352941177,185.10835188005154 345.88235294117646,185.10835188005154 361.1764705882353,185.10835188005154 376.47058823529414,185.10835188005154 391.764705882353,185.10835188005154 407.05882352941177,185.10835188005154 422.3529411764706,185.10835188005154 437.6470588235294,185.10835188005154 452.94117647058823,185.10835188005154 468.235294117647,185.10835188005154 483.52941176470586,185.10835188005154 498.8235294117647,185.10835188005154 514.1176470588235,185.10835188005154 529.4117647058823,185.10835188005154 544.7058823529412,185.10835188005154 560.0,185.10835188005154"/>
+<text x="40" y="30" fill="#3b82f6" font-size="10">Fitness (max 0.75)</text>
+<text x="560" y="30" fill="#22c55e" font-size="10" text-anchor="end">Speedup (max 6.83x)</text>
+<text x="55.294117647058826" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G1</text>
+<text x="70.58823529411765" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G2</text>
+<text x="85.88235294117646" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G3</text>
+<text x="101.17647058823529" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G4</text>
+<text x="116.47058823529412" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G5</text>
+<text x="131.76470588235293" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G6</text>
+<text x="147.05882352941177" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G7</text>
+<text x="162.35294117647058" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G8</text>
+<text x="177.64705882352942" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G9</text>
+<text x="192.94117647058823" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G10</text>
+<text x="208.23529411764707" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G11</text>
+<text x="223.52941176470588" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G12</text>
+<text x="238.8235294117647" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G13</text>
+<text x="254.1176470588235" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G14</text>
+<text x="269.4117647058823" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G15</text>
+<text x="284.70588235294116" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G16</text>
+<text x="300.0" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G17</text>
+<text x="315.29411764705884" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G18</text>
+<text x="330.5882352941177" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G19</text>
+<text x="345.88235294117646" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G20</text>
+<text x="361.1764705882353" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G21</text>
+<text x="376.47058823529414" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G22</text>
+<text x="391.764705882353" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G23</text>
+<text x="407.05882352941177" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G24</text>
+<text x="422.3529411764706" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G25</text>
+<text x="437.6470588235294" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G26</text>
+<text x="452.94117647058823" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G27</text>
+<text x="468.235294117647" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G28</text>
+<text x="483.52941176470586" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G29</text>
+<text x="498.8235294117647" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G30</text>
+<text x="514.1176470588235" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G31</text>
+<text x="529.4117647058823" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G32</text>
+<text x="544.7058823529412" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G33</text>
+<text x="560.0" y="225" fill="#94a3b8" font-size="9" text-anchor="middle">G34</text>
+</svg>
+        </div>
+        <div>
+            <h2>What Went Wrong?</h2>
+            <table>
+                <thead><tr><th>Category</th><th>Count</th></tr></thead>
+                <tbody><tr><td>DNS / network outage</td><td>46</td></tr><tr><td>Process terminated (SIGTERM)</td><td>1</td></tr></tbody>
+            </table>
+            <p style="color: #64748b; font-size: 0.875rem;">47 variants pruned, 0 caught cheating.</p>
+        </div>
+    </div>
+
+    <h2>Top Survivors</h2>
+    <table>
+        <thead><tr><th>Variant</th><th>Gen</th><th>Strategy</th><th>Median ms</th><th>Speedup</th><th>Throughput</th><th>Complexity</th></tr></thead>
+        <tbody><tr><td>g01-c00</td><td>1</td><td>number_regex_parse</td><td>2206.2</td><td>6.83x</td><td>8.65</td><td>95</td></tr><tr><td>g07-c00</td><td>7</td><td>number_regex_parse</td><td>3660.0</td><td>4.12x</td><td>5.21</td><td>99</td></tr><tr><td>g05-c00</td><td>5</td><td>escape_lookup_chunks</td><td>3836.8</td><td>3.93x</td><td>4.97</td><td>96</td></tr><tr><td>g03-c00</td><td>3</td><td>escape_lookup_chunks</td><td>3881.8</td><td>3.88x</td><td>4.91</td><td>96</td></tr><tr><td>g03-c01</td><td>3</td><td>whitespace_regex</td><td>5225.9</td><td>2.88x</td><td>3.65</td><td>96</td></tr><tr><td>g06-c01</td><td>6</td><td>dispatch_table</td><td>4201.7</td><td>3.59x</td><td>4.54</td><td>99</td></tr><tr><td>g02-c01</td><td>2</td><td>flat_decomposition</td><td>3962.4</td><td>3.80x</td><td>4.81</td><td>103</td></tr><tr><td>g07-c01</td><td>7</td><td>number_regex_parse</td><td>4465.7</td><td>3.37x</td><td>4.27</td><td>96</td></tr></tbody>
+    </table>
+    
+    <h2>Champion Diff</h2>
+    <details>
+        <summary>View g01-c00 Diff</summary>
+        <pre>diff --git a/targets/tangled_json.py b/targets/tangled_json.py
+index ced8e89..da80d37 100644
+--- a/targets/tangled_json.py
++++ b/targets/tangled_json.py
+@@ -1,6 +1,7 @@
+-&quot;&quot;&quot;
+-A deliberately naive, slow, complex pure-Python JSON parser.
+-&quot;&quot;&quot;
++import re
++
++# Optimized number regex for JSON numbers: optional minus, int part (0 or non-zero followed by digits), optional frac, optional exp
++_NUMBER_RE = re.compile(r&#x27;-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][-+]?\d+)?&#x27;)
+ 
+ class JSONParser:
+     def __init__(self, text: str):
+@@ -185,12 +186,12 @@ class JSONParser:
+         raise ValueError(&quot;Invalid null&quot;)
+ 
+     def _parse_number(self):
+-        start = self.pos
+-        # Naive number scanner
+-        while self.pos &lt; self.length and self.text[self.pos] in &quot;0123456789.eE+-&quot;:
+-            self.pos += 1
++        match = _NUMBER_RE.match(self.text, self.pos)
++        if not match:
++            raise ValueError(&quot;Invalid number format&quot;)
++        num_str = match.group(0)
++        self.pos += len(num_str)
+         
+-        num_str = self.text[start:self.pos]
+         # Check for invalid cases like &#x27;1.&#x27; or &#x27;.1&#x27;
+         if num_str.startswith(&#x27;.&#x27;) or num_str.endswith(&#x27;.&#x27;):
+              raise ValueError(&quot;Invalid number format&quot;)
+</pre>
+    </details>
+    
+    <footer style="margin-top: 80px; padding: 20px; color: #475569; font-size: 0.75rem; text-align: center; border-top: 1px solid #334155;">
+        Generated by Tirion Darwin • Integrity Chain Verified
+    </footer>
+</body>
+</html>

@@ -18,12 +18,20 @@ def run_dir(tmp_path):
 
 def test_state_roundtrip(run_dir):
     state = RunState(
-        run_id="test-1", generation=1, stage="PLANNED",
-        target_rel_path="src/app.py", base_branch="main",
+        run_id="test-1",
+        generation=1,
+        stage="PLANNED",
+        target_rel_path="src/app.py",
+        base_branch="main",
         children={"c1": ChildProgress("c1", "PLANNED", "b1", "strat1")},
-        parent_branches={}, survivor_ids=[], champion_id=None,
-        best_fitness=0.0, plateau_count=0, strategy_stats={},
-        started_utc="2026-12-20T12:00:00Z", updated_utc="2026-12-20T12:00:00Z"
+        parent_branches={},
+        survivor_ids=[],
+        champion_id=None,
+        best_fitness=0.0,
+        plateau_count=0,
+        strategy_stats={},
+        started_utc="2026-12-20T12:00:00Z",
+        updated_utc="2026-12-20T12:00:00Z",
     )
     path = run_dir / "state.json"
     save_state(state, path, run_dir)
@@ -35,7 +43,7 @@ def test_ledger(run_dir):
     events_file = run_dir / "events.jsonl"
     append_event(events_file, run_dir, "TEST", {"val": 1})
     append_event(events_file, run_dir, "TEST", {"val": 2})
-    
+
     ok, count, msg = verify_chain(events_file, run_dir)
     assert ok is True
     assert count == 2
@@ -44,11 +52,13 @@ def test_ledger(run_dir):
 
 def test_keep_awake(monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
+
     class DummyKernel32:
         class kernel32:
             @staticmethod
             def SetThreadExecutionState(flags):
                 return flags
+
     monkeypatch.setattr(sys.modules["ctypes"], "windll", DummyKernel32, raising=False)
     assert set_keep_awake(True) is True
     assert set_keep_awake(False) is True
@@ -67,11 +77,20 @@ def test_keep_awake_non_windows(monkeypatch):
 
 def test_advance_child_stage_invalid(run_dir):
     state = RunState(
-        run_id="test-1", generation=1, stage="PLANNED",
-        target_rel_path="src/app.py", base_branch="main",
-        children={}, parent_branches={}, survivor_ids=[], champion_id=None,
-        best_fitness=0.0, plateau_count=0, strategy_stats={},
-        started_utc="2026-12-20T12:00:00Z", updated_utc="2026-12-20T12:00:00Z"
+        run_id="test-1",
+        generation=1,
+        stage="PLANNED",
+        target_rel_path="src/app.py",
+        base_branch="main",
+        children={},
+        parent_branches={},
+        survivor_ids=[],
+        champion_id=None,
+        best_fitness=0.0,
+        plateau_count=0,
+        strategy_stats={},
+        started_utc="2026-12-20T12:00:00Z",
+        updated_utc="2026-12-20T12:00:00Z",
     )
     child = ChildProgress("c1", "INVALID_STAGE", "b1", "strat1")
     with pytest.raises(ValueError):

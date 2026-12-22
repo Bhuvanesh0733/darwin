@@ -4,6 +4,7 @@ from darwin.breeder.models import StrategyStats
 
 GENERATION_STAGES = ("PLANNED", "BRED", "EVALUATED", "JUDGED", "COMPLETED", "STOPPED")
 
+
 @dataclass(frozen=True)
 class ChildProgress:
     variant_id: str
@@ -14,6 +15,7 @@ class ChildProgress:
     fitness: float = 0.0
     speedup: float = 1.0
     complexity: int = 0
+
 
 @dataclass(frozen=True)
 class RunState:
@@ -32,6 +34,7 @@ class RunState:
     started_utc: str
     updated_utc: str
     resumed_count: int = 0
+
 
 @dataclass(frozen=True)
 class LedgerEvent:

@@ -17,11 +17,11 @@ def test_annotate_diff_plain_english():
     assert "table" in annotate_diff_plain_english("+ table = {}", "test")
     assert "Optimized" in annotate_diff_plain_english("+ x = 1", "test")
 
+
 def test_build_evolution_report(tmp_path: Path):
     run_dir = tmp_path / "run1"
     run_dir.mkdir()
-    
-    # Create fake state.json
+
     state = {
         "run_id": "run1",
         "generation": 1,
@@ -35,45 +35,70 @@ def test_build_evolution_report(tmp_path: Path):
         "best_fitness": 0.9,
         "plateau_count": 0,
         "strategy_stats": {},
-        "started_utc": "2026-12-21T00:00:00",
-        "updated_utc": "2026-12-21T00:00:00",
-        "resumed_count": 0
+        "started_utc": "2026-12-21T00:00:00Z",
+        "updated_utc": "2026-12-21T00:01:00Z",
+        "resumed_count": 0,
     }
     with open(run_dir / "state.json", "w") as f:
         json.dump(state, f)
-        
-    # Create fake events.jsonl
-    # Note: canonical_event_hash needs real sha256 to pass verify_chain
-    # For testing, we can mock the ledger verification by creating a valid chain if needed,
-    # but verify_chain might fail if sha256 doesn't match.
-    # Actually, verify_chain is called inside build_evolution_report.
-    # Let's bypass verify_chain for this test if possible, or build a valid one.
-    
-    # Actually, verify_chain is hard to mock, let's just make it valid-looking by skipping verification for this test
-    # or creating a valid chain.
-    
-    # Simplified approach: create a valid entry
+
+    payload1 = {
+        "variant_id": "v1",
+        "generation": 1,
+        "strategy": "mutate",
+        "branch_name": "v1",
+        "alive": True,
+        "fitness": 0.9,
+        "median_ms": 10.0,
+        "throughput_mb_s": 1.0,
+        "speedup": 2.0,
+        "complexity": 10,
+        "max_complexity": 5,
+    }
+
     import hashlib
+
     def hash_event(payload, seq, prev_sha):
-        data = {"event": "child judged", "ist": "...", "payload": payload, "prev_sha256": prev_sha, "seq": seq, "utc": "..."}
-        return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        data = {
+            "event": "child judged",
+            "ist": "...",
+            "payload": payload,
+            "prev_sha256": prev_sha,
+            "seq": seq,
+            "utc": "2026-12-21T00:00:00Z",
+        }
+        return hashlib.sha256(
+            json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
 
     prev_sha = "0" * 64
-    payload1 = {
-        "variant_id": "v1", "generation": 1, "strategy": "mutate", "branch_name": "v1",
-        "alive": True, "fitness": 0.9, "median_ms": 10.0, "throughput_mb_s": 1.0,
-        "speedup": 2.0, "complexity": 10, "max_complexity": 5
-    }
     sha1 = hash_event(payload1, 0, prev_sha)
-    
+
     with open(run_dir / "events.jsonl", "w") as f:
-        f.write(json.dumps({"seq": 0, "utc": "...", "ist": "...", "prev_sha256": prev_sha, "event": "child judged", "payload": payload1, "sha256": sha1}) + "\n")
-        
-    baseline = BaselineMetrics(100.0, 50, 20)
-    
+        f.write(
+            json.dumps(
+                {
+                    "seq": 0,
+                    "utc": "2026-12-21T00:00:00Z",
+                    "ist": "2026-12-21 00:00:00 IST",
+                    "prev_sha256": prev_sha,
+                    "event": "child judged",
+                    "payload": payload1,
+                    "sha256": sha1,
+                }
+            )
+            + "\n"
+        )
+
+    baseline = BaselineMetrics(100.0, 50, 20, throughput_mb_s=0.5)
+
     report = build_evolution_report(run_dir, tmp_path, baseline, load_diffs=False)
-    
+
     assert report.run_id == "run1"
+    assert report.champion_id == "v1"
+    assert report.champion_throughput_mb_s == 1.0
+    assert report.duration_hours >= 0.0
+
 
 def test_render_markdown_report():
     survivor = VariantRecord(
@@ -109,18 +134,22 @@ def test_render_markdown_report():
         resumed_count=0,
         chain_valid=True,
         chain_events=1,
-        variants=[],
+        variants=[survivor],
         generations=[],
         survivors=[survivor],
-        fossils=[survivor],
-        cheaters=[survivor],
+        fossils=[],
+        cheaters=[],
+        champion_throughput_mb_s=1.0,
+        started_ist="2026-12-21 00:00:00 IST",
+        ended_ist="2026-12-21 00:01:00 IST",
+        duration_hours=0.016,
+        failure_breakdown=(("Test failure", 1),),
     )
     md = render_markdown_report(report, champion_diff="+ print('hello')")
     assert "Evolution Report: run1" in md
     assert "2.00x" in md
     assert "Optimized x" in md
-    assert "1 variants pruned" in md
-    assert "1 variants caught" in md
+    assert "Test failure" in md
     assert "Champion Diff" in md
     assert "+ print('hello')" in md
 
@@ -146,6 +175,7 @@ def test_build_social_post_draft():
         survivors=[],
         fossils=[],
         cheaters=[],
+        champion_throughput_mb_s=1.0,
     )
     post = build_social_post_draft(report)
     assert "2.00x speedup" in post

@@ -9,11 +9,13 @@ class MutationStrategy:
     guidance: str
     focus: str
 
+
 @dataclass(frozen=True)
 class StrategyStats:
     attempts: int = 0
     survivors: int = 0
     total_reward: float = 0.0
+
 
 @dataclass(frozen=True)
 class BreedSpec:
@@ -28,6 +30,7 @@ class BreedSpec:
     is_crossover: bool = False
     parent_b_id: str | None = None
     parent_b_code: str | None = None
+
 
 @dataclass(frozen=True)
 class BreedResult:

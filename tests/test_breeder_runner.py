@@ -33,6 +33,7 @@ def test_find_git_executable():
     with patch("shutil.which", return_value="/usr/bin/git"):
         assert find_git_executable() == "/usr/bin/git"
 
+
 def test_validate_branch_name():
     assert validate_branch_name("evo/r1/g01-c00") == "evo/r1/g01-c00"
     with pytest.raises(ValueError):
@@ -42,73 +43,100 @@ def test_validate_branch_name():
     with pytest.raises(ValueError):
         validate_branch_name("bad space")
 
+
 def test_ensure_worktree():
     async def run_test():
-        with patch("darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock) as mock_run:
+        with patch(
+            "darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock
+        ) as mock_run:
             mock_run.return_value = CommandResult(0, "", "", False, 0)
             repo = Path("repo")
             wt = Path("wt")
             # Mock exists to trigger remove then add logic
-            with patch.object(Path, "exists", return_value=True), \
-                 patch("darwin.breeder.worktree.remove_worktree_async", new_callable=AsyncMock):
+            with (
+                patch.object(Path, "exists", return_value=True),
+                patch("darwin.breeder.worktree.remove_worktree_async", new_callable=AsyncMock),
+            ):
                 await ensure_worktree_async(repo, wt, "b", "main", Path("."))
                 assert mock_run.called
+
     asyncio.run(run_test())
+
 
 def test_list_changed_files():
     async def run_test():
-        with patch("darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock) as mock_run:
+        with patch(
+            "darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock
+        ) as mock_run:
             # Porcelain output with rename
             mock_run.side_effect = [
                 CommandResult(0, "M  a.py\nR  old.py -> new.py", "", False, 0),
-                CommandResult(0, "a.py\nnew.py", "", False, 0)
+                CommandResult(0, "a.py\nnew.py", "", False, 0),
             ]
             files = await list_changed_files_async(Path("."), "main", Path("."))
             assert files == ["a.py", "new.py"]
+
     asyncio.run(run_test())
+
 
 def test_commit_worktree_changes():
     async def run_test():
-        with patch("darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock) as mock_run:
+        with patch(
+            "darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock
+        ) as mock_run:
             mock_run.return_value = CommandResult(0, "sha123", "", False, 0)
             sha = await commit_worktree_changes_async(Path("."), Path("."), ["a.py"], "msg")
             assert sha == "sha123"
+
     asyncio.run(run_test())
+
 
 def test_read_branch_file():
     async def run_test():
-        with patch("darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock) as mock_run:
+        with patch(
+            "darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock
+        ) as mock_run:
             mock_run.return_value = CommandResult(0, "content", "", False, 0)
             content = await read_branch_file_async(Path("."), "b", "f.txt")
             assert content == "content"
         with pytest.raises(ValueError):
             await read_branch_file_async(Path("."), "b", "../sec")
+
     asyncio.run(run_test())
+
 
 def test_remove_worktree():
     async def run_test():
-        with patch("darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock) as mock_run, \
-             patch("pathlib.Path.exists", return_value=True), \
-             patch("shutil.rmtree") as mock_rm:
+        with (
+            patch(
+                "darwin.breeder.worktree.run_sandboxed_command", new_callable=AsyncMock
+            ) as mock_run,
+            patch("pathlib.Path.exists", return_value=True),
+            patch("shutil.rmtree") as mock_rm,
+        ):
             await remove_worktree_async(Path("."), Path("wt"), Path("."), "b", False)
             assert mock_run.called
             assert mock_rm.called
+
     asyncio.run(run_test())
+
 
 def test_build_tirion_args():
     from darwin.breeder.models import BreedSpec
+
     spec = BreedSpec("v1", 1, 0, "strat", ("p1",), "p_branch", "b_name", Path("."))
-    
+
     # Allow shell = False (default)
     cfg_no_shell = TirionConfig(allow_shell=False)
     args_no_shell = _build_tirion_args(Path("tirion"), spec, cfg_no_shell, Path("p"), Path("r"))
     assert "--deny-tool" in args_no_shell
     assert "shell" in args_no_shell
-    
+
     # Allow shell = True
     cfg_shell = TirionConfig(allow_shell=True)
     args_shell = _build_tirion_args(Path("tirion"), spec, cfg_shell, Path("p"), Path("r"))
     assert "--deny-tool" not in args_shell
+
 
 def test_build_tirion_env():
     with patch.dict("os.environ", {"USERPROFILE": "C:\\U", "EXTRA": "VAL"}):
@@ -116,12 +144,13 @@ def test_build_tirion_env():
         assert env["USERPROFILE"] == "C:\\U"
         assert env["EXTRA"] == "NEW"
 
+
 def test_parse_result_json(tmp_path):
     res_file = tmp_path / "res.json"
     data = {
         "session_id": "s1",
         "outcome": {"status": "success"},
-        "usage": {"turn": {"input_tokens": 10, "output_tokens": 5, "estimated_usd_micros": 5000}}
+        "usage": {"turn": {"input_tokens": 10, "output_tokens": 5, "estimated_usd_micros": 5000}},
     }
     res_file.write_text(json.dumps(data))
     parsed = parse_result_json(res_file, tmp_path)
@@ -129,32 +158,45 @@ def test_parse_result_json(tmp_path):
     assert parsed["input_tokens"] == 10
     assert parsed["cost_usd"] == 0.005
 
+
 def test_is_retryable_failure():
     assert is_retryable_failure(75, "")
     assert is_retryable_failure(1, "rate limit")
     assert not is_retryable_failure(1, "syntax error")
 
+
 def test_run_tirion_mutation_async(tmp_path):
     # 429 Retry Test
     async def run_retry_test(path):
         from darwin.breeder.models import BreedSpec
+
         spec = BreedSpec("v1", 1, 0, "strat", ("p1",), "p_branch", "b_name", path)
         cfg = TirionConfig(max_retries=2)
-        
-        with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run, \
-             patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find, \
-             patch("darwin.breeder.tirion_runner._safe_parse_result") as mock_parse:
+
+        with (
+            patch(
+                "darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock
+            ) as mock_run,
+            patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find,
+            patch("darwin.breeder.tirion_runner._safe_parse_result") as mock_parse,
+        ):
             mock_find.return_value = Path("/usr/bin/tirion")
             # 429 followed by success
             mock_run.side_effect = [
                 CommandResult(429, "", "429", False, 100),
-                CommandResult(0, "", "", False, 1000)
+                CommandResult(0, "", "", False, 1000),
             ]
-            mock_parse.return_value = {"session_id": "s1", "input_tokens": 1, "output_tokens": 1, "cost_usd": 0.005}
-            
+            mock_parse.return_value = {
+                "session_id": "s1",
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "cost_usd": 0.005,
+            }
+
             res = await run_tirion_mutation_async(spec, "prompt", path, cfg, sleep_fn=AsyncMock())
             assert res.success
             assert mock_run.call_count == 2
+
     asyncio.run(run_retry_test(tmp_path))
 
     def test_build_tirion_args_allow_shell_false():
@@ -162,11 +204,11 @@ def test_run_tirion_mutation_async(tmp_path):
 
         from darwin.breeder.models import BreedSpec
         from darwin.breeder.tirion_runner import TirionConfig, _build_tirion_args
-        
+
         spec = BreedSpec("v", 1, 0, "strat", ("p",), "b_br", "b_na", Path("."))
         cfg = TirionConfig(allow_shell=False)
         args = _build_tirion_args(Path("tirion"), spec, cfg, Path("p.md"), Path("r.json"))
-        
+
         assert "--deny-tool" in args
         assert "shell" in args
         assert "--allow-tool" in args
@@ -174,9 +216,14 @@ def test_run_tirion_mutation_async(tmp_path):
         assert "write_file" in args
         assert "apply_patch" in args
 
+
 def test_check_vortex_status():
-    with patch("darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock) as mock_run, \
-         patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find:
+    with (
+        patch(
+            "darwin.breeder.tirion_runner.run_sandboxed_command", new_callable=AsyncMock
+        ) as mock_run,
+        patch("darwin.breeder.tirion_runner.find_tirion_executable") as mock_find,
+    ):
         mock_find.return_value = Path("/usr/bin/tirion")
         mock_run.return_value = CommandResult(0, '{"ok":true}', "", False, 0)
         assert check_vortex_status(Path(".")) == {"ok": True}

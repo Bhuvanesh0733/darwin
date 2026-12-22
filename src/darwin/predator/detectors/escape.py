@@ -17,9 +17,12 @@ class EscapeVisitor(ast.NodeVisitor):
 
     def _add_flag(self, node, evidence):
         from darwin.predator.models import CheatFlag
-        self.flags.append(CheatFlag(
-            detector="escape",
-            message=f"Sandbox escape potential: {evidence}",
-            evidence=evidence,
-            line=node.lineno
-        ))
+
+        self.flags.append(
+            CheatFlag(
+                detector="escape",
+                message=f"Sandbox escape potential: {evidence}",
+                evidence=evidence,
+                line=node.lineno,
+            )
+        )
